@@ -22,3 +22,10 @@ export async function testOutput(moduleUrl) {
 
 // Playwright screenshot paths must be native filesystem strings on every OS.
 export const artifactPath = (nameOrUrl, output) => fileURLToPath(output ? new URL(nameOrUrl, output) : nameOrUrl);
+
+// Exercise only the exposed controls. The legacy buttons remain as a no-library fallback.
+export async function toggleVisitorPreference(page, id = "light") {
+  await page.locator('[data-bfv="settings"]').click();
+  await page.locator(`[data-bfv-row="${id}"] [role=switch]`).click();
+  await page.locator('[data-bfv="close"]').click();
+}

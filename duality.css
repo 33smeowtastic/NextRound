@@ -146,3 +146,84 @@ body.theme-dark .scene-wizard {filter:grayscale(1) sepia(.25) hue-rotate(55deg) 
 .scene-contact-shadow {position:absolute;left:57%;top:78.7%;width:49%;height:4.5%;z-index:2;pointer-events:none;background:radial-gradient(ellipse,#040504e0 0,#040504a8 40%,transparent 74%);mix-blend-mode:multiply;}
 .wizard-contact-shadow {position:absolute;left:24.6%;top:79.1%;width:7%;height:1.8%;z-index:2;pointer-events:none;background:radial-gradient(ellipse,#000b 0,transparent 74%);}
 body.theme-dark:has(.shell) .shell .badge.yellow {background-color:#242c20;color:#c5d6b5;border-color:#596d4c;}
+
+/* Latin labels use the same content boxes as the Chinese inscriptions. */
+html[lang="en"] .poster-name > span {
+  letter-spacing: .12em;
+  padding-left: .12em;
+  font-size: clamp(24px, 2.9vw, 52px);
+}
+html[lang="en"] .entry-heading { grid-template-columns: minmax(0,1fr); }
+html[lang="en"] .entry-heading p { letter-spacing: .015em; }
+html[lang="en"] .entry-heading p,
+html[lang="en"] .construction-status { max-width: 100%; }
+html[lang="en"] .stat strong small { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 780px) {
+  html[lang="en"] .poster-name { gap: 11px; }
+  html[lang="en"] .poster-name i { width: min(9vw,36px); }
+  html[lang="en"] .poster-name > span { font-size: clamp(21px,5.5vw,29px); }
+  html[lang="en"] .portal-intro .poster-caption p { display:flex; justify-content:center; gap:5px; letter-spacing:.07em; }
+  html[lang="en"] .portal-intro .poster-caption p > span { flex:0 0 auto; }
+  html[lang="en"] .agenda-header { grid-template-columns:minmax(0,1fr); }
+  html[lang="en"] .agenda-header-side { grid-row:2; grid-column:1; align-items:flex-start; }
+  html[lang="en"] .agenda-header p { grid-row:3; }
+  html[lang="en"] .main .page-head { flex-wrap:wrap; }
+  html[lang="en"] .main .page-head > * { min-width:0; max-width:100%; }
+  html[lang="en"] .main .tabs:has([data-action="decision-track"]) { flex-wrap:wrap; gap:0 20px; }
+  html[lang="en"] .main .tabs [data-action="decision-track"] { white-space:normal; text-align:left; }
+  html[lang="en"] .stat strong { display:flex; align-items:baseline; flex-wrap:wrap; overflow-wrap:anywhere; }
+  html[lang="en"] .stat strong small { margin-left:0; }
+  html[lang="en"] .stat strong { column-gap:6px; }
+}
+@media (max-width: 370px) {
+  html[lang="en"] .entry-heading { --entry-title-height:26px; }
+  html[lang="en"] .entry-heading small.entry-translation { letter-spacing:.04em; }
+}
+
+/* The help action is a sibling of <details>, not part of its toggle. */
+html[lang="en"] body:has(.shell) .training-config-help {
+  inset-inline-start:auto;
+  inset-inline-end:48px;
+}
+html[lang="en"] .agenda-actions .btn { white-space:normal; overflow-wrap:anywhere; }
+html[lang="en"] .shell .agenda-actions { min-width:0; }
+html[lang="en"] .opportunity-card-heading .row-title { overflow-wrap:anywhere; }
+@media (max-width: 600px) {
+  html[lang="en"] .toolbar:has(#analytics-company) { grid-template-columns:minmax(0,1fr); }
+  html[lang="en"] body:has(.shell) details.train-config .form-stack,
+  html[lang="en"] body:has(.shell) details.train-config .form-stack > .form-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html[lang="en"] .list-panel .row:has(.date-block) {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:10px;
+  }
+  html[lang="en"] .list-panel .row:has(.date-block) > .grow {
+    grid-column:1/-1;
+    grid-row:2;
+    min-width:0;
+  }
+  html[lang="en"] .list-panel .row:has(.date-block) .date-block {
+    display:flex;
+    width:auto;
+    min-width:0;
+    align-items:baseline;
+    justify-content:flex-start;
+    gap:5px;
+    padding:0;
+    border:0;
+  }
+  html[lang="en"] .list-panel .row:has(.date-block) .badges {flex-wrap:wrap;}
+  html[lang="en"] .list-panel .row:has(.date-block) .badge {white-space:normal;}
+  html[lang="en"] .main .bar-row {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:6px;
+  }
+  html[lang="en"] .bar-row .row-title { grid-column:1/-1; }
+  html[lang="en"] .bar-row span { white-space:nowrap; }
+}
+@media (max-width: 380px) {
+  html[lang="en"] body:has(.shell) .training-config-help { inset-inline-end:40px; }
+}

@@ -1,0 +1,72 @@
+{
+  "import_schema_version": "next-round-unified-1.2",
+  "version": "4.0.1",
+  "created_at": "2026-10-24",
+  "description": "A fictional practice set. It contains no real CVs, contact details, employers or interviews.",
+  "companies": [],
+  "jobs": [],
+  "questions": [
+    {
+      "id": "example-paperboat-intro-en",
+      "question": "Describe the task at the fictional Paper Boat Reading Corner in three sentences.",
+      "answer": "[Fictional sample] The Paper Boat Reading Corner is an imaginary shared library where visitors need help finding books. My task in this exercise was to sort the collection by topic and write clear shelf labels. We would still need to observe visitors to learn whether the labels actually helped.",
+      "difficulty": "天堂",
+      "category": "Self-awareness",
+      "tags": [
+        "Fictional practice",
+        "Clear communication"
+      ],
+      "related_job_ids": [],
+      "source": "This fictional exercise has no connection with a real person, employer or hiring process."
+    },
+    {
+      "id": "example-paperboat-project-en",
+      "question": "How would you resolve a disagreement over how to organize books at the Paper Boat Reading Corner?",
+      "answer": "[Fictional sample] Some teammates want to sort by author and others by topic. I would ask what readers are trying to find, prepare two small paper mock-ups and give participants the same tasks for both. I would record what people found easy or confusing and mark any untested assumptions before making a recommendation.",
+      "difficulty": "人间",
+      "category": "Project experience",
+      "tags": [
+        "Fictional practice",
+        "Teamwork"
+      ],
+      "related_job_ids": [],
+      "source": "This fictional exercise has no connection with a real person, employer or hiring process."
+    },
+    {
+      "id": "example-paperboat-scenario-en",
+      "question": "A reservation message at the Paper Boat Reading Corner may mislead readers. What would you do with a deadline approaching?",
+      "answer": "[Fictional sample] I would identify the consequences and separate observed problems from assumptions. First I would change any wording that suggests an unconfirmed reservation has succeeded, make the status explicit and give readers a way to check it. I would agree on priorities and a rollback plan for the remaining work and explain what still needs testing.",
+      "difficulty": "地狱",
+      "category": "Situational judgement",
+      "tags": [
+        "Fictional practice",
+        "Problem analysis"
+      ],
+      "related_job_ids": [],
+      "source": "This fictional exercise has no connection with a real person, employer or hiring process."
+    }
+  ],
+  "introductions": [],
+  "cards": [],
+  "schedules": [],
+  "interviews": [],
+  "tag_catalog": {},
+  "tag_colors": {
+    "green": {
+      "name": "Green",
+      "hex": "#268765"
+    },
+    "red": {
+      "name": "Red",
+      "hex": "#CB4553"
+    },
+    "yellow": {
+      "name": "Yellow",
+      "hex": "#C28A24"
+    },
+    "blue": {
+      "name": "Blue",
+      "hex": "#3476B8"
+    }
+  }
+}

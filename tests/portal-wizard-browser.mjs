@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.NEXTROUND_BROWSER, args: ['--disable-gpu', '--mute-audio'] });
@@ -21,15 +21,15 @@ try {
   const page = await desktop.newPage(); page.on('pageerror', e => report.errors.push(e.message));
   await page.goto(new URL('', baseUrl).href); await page.locator('html:not([data-starting])').waitFor(); await page.locator('.scene-wizard').evaluate(e => e.decode());
   for (const theme of ['dark', 'light']) {
-    if (!(await page.locator(`body.theme-${theme}`).count())) await page.locator('.portal [data-action="toggle-theme"]').click();
-    if (await page.evaluate(() => document.documentElement.dataset.motion === 'off')) await page.locator('[data-corner-motion]').click();
+    if (!(await page.locator(`body.theme-${theme}`).count())) await toggleVisitorPreference(page);
+    if (await page.evaluate(() => document.documentElement.dataset.motion === 'off')) await toggleVisitorPreference(page, "motion");
     await neutral(page); const before = await measure(page);
     check(Object.values(before.items).every(item => item.group), `${theme}: independent wizard, both statues, portal halves and halo share the same depth parent`);
     await page.mouse.move(1260, 440); await page.waitForFunction(() => parseFloat(document.querySelector('.portal').style.getPropertyValue('--portal-pointer-x')) > .7);
     const moved = await measure(page), motion = deltas(before, moved);
     check(shared(motion) && Math.abs(motion.wizard.x) > 5, `${theme}: actual mouse displacement is identical for wizard, statues, portal and halo`);
     await page.screenshot({ path: file(`wizard-pointer-${theme}.png`) });
-    await page.locator('[data-corner-motion]').click(); await page.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'off');
+    await toggleVisitorPreference(page, "motion"); await page.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'off');
     const reset = await measure(page);
     check(returned(deltas(before, reset)), `${theme}: disabling motion returns the complete registered group to its original coordinates`);
     report.states.push({ input: 'pointer', theme, before, moved, motion, reset });
@@ -45,7 +45,7 @@ try {
   const moved = await measure(mobile), motion = deltas(before, moved);
   check(shared(motion) && Math.abs(motion.wizard.x) > 6 && Math.abs(motion.wizard.y) > 3, 'Simulated phone gravity moves the independent wizard, statues, portal halves and halo by exactly the same screen displacement');
   await mobile.screenshot({ path: file('wizard-gravity-mobile.png') });
-  await mobile.locator('[data-corner-motion]').click(); await mobile.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'off');
+  await toggleVisitorPreference(mobile, "motion"); await mobile.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'off');
   await orient(mobile, 65, 20); const reset = await measure(mobile);
   check(returned(deltas(before, reset)) && Math.abs(reset.x) < .0006 && Math.abs(reset.y) < .0006, 'Motion off resets the full group and ignores subsequent sensor input');
   check(moved.items.portalLeft.z === '1' && moved.items.wizard.z === '3' && moved.items.portalRight.z === '6', 'The wizard retains its intended layer between the rear and front portal halves');

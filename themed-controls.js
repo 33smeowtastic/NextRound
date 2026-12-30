@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 /** Themeable chooser surfaces. Native form fields remain the source of truth. */
 export const dateKey = date => `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth()+1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export function parseLocalDate(value) {
@@ -48,7 +49,7 @@ function createChooser(trigger, kind) {
   popup.id = `themed-chooser-${++sequence}`;
   popup.className = `themed-control-popup themed-${kind}-popup`;
   popup.setAttribute("popover", "manual");
-  const label = trigger.getAttribute("aria-label") || trigger.labels?.[0]?.firstChild?.textContent?.trim() || (kind === "select" ? "选择选项" : "选择日期与时间");
+  const label = trigger.getAttribute("aria-label") || trigger.labels?.[0]?.firstChild?.textContent?.trim() || (kind === "select" ? uiText("选择选项") : uiText("选择日期与时间"));
   popup.setAttribute("aria-label", label);
   popup.setAttribute("role", kind === "select" ? "listbox" : "dialog");
   const attributes = ["aria-expanded", "aria-controls", "aria-haspopup"].map(name => [name, trigger.getAttribute(name)]);
@@ -125,32 +126,32 @@ function renderCalendar() {
   const year = current.view.getFullYear(), month = current.view.getMonth();
   const today = dateKey(new Date()), chosen = current.chosen;
   const startYear = Math.floor(year/12)*12;
-  const title = current.mode === "days" ? `${year}年 ${month+1}月` : current.mode === "months" ? `${year}年` : `${startYear}—${startYear+11}`;
+  const title = current.mode === "days" ? uiText("{0}年 {1}月", year, month+1) : current.mode === "months" ? uiText("{0}年", year) : `${startYear}—${startYear+11}`;
   let body = "";
   if (current.kind !== "time") {
-    body = `<div class="themed-calendar-header"><button type="button" data-calendar-nav="-1" aria-label="上一${current.mode === "days" ? "月" : current.mode === "months" ? "年" : "组年份"}">${arrow(-1)}</button><button type="button" data-calendar-mode>${title}</button><button type="button" data-calendar-nav="1" aria-label="下一${current.mode === "days" ? "月" : current.mode === "months" ? "年" : "组年份"}">${arrow(1)}</button></div>`;
+    body = `<div class="themed-calendar-header"><button type="button" data-calendar-nav="-1" aria-label="${uiText("上一{0}", current.mode === "days" ? uiText("月") : current.mode === "months" ? uiText("年") : uiText("组年份"))}">${arrow(-1)}</button><button type="button" data-calendar-mode>${title}</button><button type="button" data-calendar-nav="1" aria-label="${uiText("下一{0}", current.mode === "days" ? uiText("月") : current.mode === "months" ? uiText("年") : uiText("组年份"))}">${arrow(1)}</button></div>`;
     if (current.mode === "days") {
       const first = new Date(year, month, 1, 12), offset = (first.getDay()+6)%7;
       const days = Array.from({length:42}, (_, index) => {
         const date = new Date(year, month, index-offset+1, 12), key = dateKey(date);
         const selected = key === chosen, outside = date.getMonth() !== month;
         const tabbable = key === (chosen || today);
-        return `<button type="button" role="gridcell" data-date="${key}" ${outside ? 'data-outside="true"' : ""} ${key === today ? 'data-today="true"' : ""} tabindex="${tabbable ? "0" : "-1"}" aria-label="${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日" aria-selected="${selected}" ${validDate(trigger,key) ? "" : "disabled"}>${date.getDate()}</button>`;
+        return `<button type="button" role="gridcell" data-date="${key}" ${outside ? 'data-outside="true"' : ""} ${key === today ? 'data-today="true"' : ""} tabindex="${tabbable ? "0" : "-1"}" aria-label="${uiText("{0}年{1}月{2}日", date.getFullYear(), date.getMonth()+1, date.getDate())}" aria-selected="${selected}" ${validDate(trigger,key) ? "" : "disabled"}>${date.getDate()}</button>`;
       });
       const weeks = Array.from({ length: 6 }, (_, row) => `<div class="themed-calendar-row" role="row">${days.slice(row * 7, row * 7 + 7).join("")}</div>`).join("");
-      body += `<div class="themed-calendar-week" aria-hidden="true">${["一","二","三","四","五","六","日"].map(day=>`<span>${day}</span>`).join("")}</div><div class="themed-calendar-days" role="grid" aria-label="${year}年${month+1}月">${weeks}</div>`;
+      body += `<div class="themed-calendar-week" aria-hidden="true">${[uiText("一"),uiText("二"),uiText("三"),uiText("四"),uiText("五"),uiText("六"),uiText("日")].map(day=>`<span>${day}</span>`).join("")}</div><div class="themed-calendar-days" role="grid" aria-label="${uiText("{0}年{1}月", year, month+1)}">${weeks}</div>`;
     } else {
       body += `<div class="themed-calendar-choices">${Array.from({length:12},(_,index)=>{
         const value=current.mode === "months" ? index : startYear+index;
-        return `<button type="button" data-calendar-choice="${value}" aria-pressed="${current.mode === "months" ? value === month : value === year}">${current.mode === "months" ? `${value+1}月` : `${value}年`}</button>`;
+        return `<button type="button" data-calendar-choice="${value}" aria-pressed="${current.mode === "months" ? value === month : value === year}">${current.mode === "months" ? uiText("{0}月", value+1) : uiText("{0}年", value)}</button>`;
       }).join("")}</div>`;
     }
   }
   if (current.kind === "datetime-local" || current.kind === "time") {
     const [hour,minute] = current.time.split(":");
-    body += `<div class="themed-time-fields"><input type="number" min="0" max="23" step="1" value="${Number(hour)}" data-time-hour required aria-label="小时"><span aria-hidden="true">:</span><input type="number" min="0" max="59" step="1" value="${Number(minute)}" data-time-minute required aria-label="分钟"></div>`;
+    body += `<div class="themed-time-fields"><input type="number" min="0" max="23" step="1" value="${Number(hour)}" data-time-hour required aria-label="${uiText("小时")}"><span aria-hidden="true">:</span><input type="number" min="0" max="59" step="1" value="${Number(minute)}" data-time-minute required aria-label="${uiText("分钟")}"></div>`;
   }
-  body += `<div class="themed-calendar-footer"><button type="button" data-calendar-clear ${trigger.required ? "disabled" : ""}>清除</button>${current.kind === "time" ? "" : `<button type="button" data-calendar-today ${validDate(trigger,today) ? "" : "disabled"}>今天</button>`}${current.kind === "date" ? "" : '<button type="button" class="themed-apply" data-calendar-apply>确定</button>'}</div>`;
+  body += `<div class="themed-calendar-footer"><button type="button" data-calendar-clear ${trigger.required ? "disabled" : ""}>${uiText("清除")}</button>${current.kind === "time" ? "" : `<button type="button" data-calendar-today ${validDate(trigger,today) ? "" : "disabled"}>${uiText("今天")}</button>`}${current.kind === "date" ? "" : `<button type="button" class="themed-apply" data-calendar-apply>${uiText("确定")}</button>`}</div>`;
   popup.innerHTML = body;
   const enabled = [...popup.querySelectorAll("[data-date]:not(:disabled)")];
   const preferred = [current.focusedDate, chosen, today].map(key => enabled.find(button => button.dataset.date === key)).find(Boolean)
@@ -207,7 +208,7 @@ function openCalendar(trigger) {
       if (!candidate.checkValidity()) {
         let message=current.popup.querySelector("[data-time-error]");
         if (!message) {message=document.createElement("p");message.setAttribute("data-time-error","");message.setAttribute("role","alert");current.popup.append(message);}
-        message.textContent="所选时间不符合此字段允许的范围或间隔，请调整后重试。";
+        message.textContent=uiText("所选时间不符合此字段允许的范围或间隔，请调整后重试。");
         return;
       }
       return commitValue(trigger,value);

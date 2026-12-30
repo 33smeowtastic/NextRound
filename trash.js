@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 /** Record-sized, offline trash packages. All operations leave the input untouched. */
 import { COLLECTIONS, uid, validateState, normalizeState, isWeakScheduleReference } from "./core.js";
 
@@ -24,12 +25,12 @@ function references(value, collection = null) {
 }
 function entryFor(state, id) {
   const entry = (state.trash || []).find((item) => item.id === id);
-  if (!entry) throw new Error("垃圾箱记录不存在，请刷新后重试。");
+  if (!entry) throw new Error(uiText("垃圾箱记录不存在，请刷新后重试。"));
   return entry;
 }
 function assertResult(state) {
   try { validateState(state); }
-  catch (cause) { throw new Error(`操作无法完成，关联数据需要先处理：${cause.message}`, { cause }); }
+  catch (cause) { throw new Error(uiText("操作无法完成，关联数据需要先处理：{0}", cause.message), { cause }); }
   return state;
 }
 
@@ -37,9 +38,9 @@ function assertResult(state) {
 export function moveToTrash(state, collection, id) {
   validateState(state);
   state = normalizeState(state);
-  if (!ROOTS.includes(collection)) throw new Error("此类记录不能单独移入垃圾箱；附件请随所属记录处理。");
+  if (!ROOTS.includes(collection)) throw new Error(uiText("此类记录不能单独移入垃圾箱；附件请随所属记录处理。"));
   const root = state[collection].find((record) => record.id === id);
-  if (!root) throw new Error("记录不存在，请刷新后重试。");
+  if (!root) throw new Error(uiText("记录不存在，请刷新后重试。"));
   const removed = new Set([key(collection, id)]);
   let changed = true;
   while (changed) {
@@ -60,7 +61,7 @@ export function moveToTrash(state, collection, id) {
     for (const record of state[name])
       if (removed.has(key(name, record.id))) records[name].push(structuredClone(record));
       else if (name !== "attachments" && references(record, name).some(([target, targetId]) => removed.has(key(target, targetId))))
-        throw new Error("此记录仍被正式档案引用，请先解除关联后再移入垃圾箱。");
+        throw new Error(uiText("此记录仍被正式档案引用，请先解除关联后再移入垃圾箱。"));
   // Conflicting versions travel with the record, including alternatives that refer
   // to a removed entity. Iterate because newly exclusive attachments can have conflicts too.
   const movedConflicts = new Set();
@@ -103,7 +104,7 @@ export function moveToTrash(state, collection, id) {
     const [name, targetId] = pending.shift();
     if (captured.has(key(name, targetId))) continue;
     const record = state[name].find((item) => item.id === targetId);
-    if (!record) throw new Error("记录的关联数据不存在，无法安全移入垃圾箱。");
+    if (!record) throw new Error(uiText("记录的关联数据不存在，无法安全移入垃圾箱。"));
     captured.add(key(name, targetId));
     dependencies[name].push(structuredClone(record));
     pending.push(...references(record, name));
@@ -125,14 +126,14 @@ export function restoreTrash(state, id) {
   for (const name of COLLECTIONS) {
     for (const record of entry.records[name]) {
       const active = next[name].find((item) => item.id === record.id);
-      if (active && !equal(active, record)) throw new Error("恢复失败：正式档案已存在同 ID 的不同内容；垃圾箱原记录已保留。");
+      if (active && !equal(active, record)) throw new Error(uiText("恢复失败：正式档案已存在同 ID 的不同内容；垃圾箱原记录已保留。"));
       if (!active) next[name].push(structuredClone(record));
     }
     for (const record of entry.dependencies[name]) {
       const active = next[name].find((item) => item.id === record.id);
       // Current parent metadata wins; changed knowledge/audio cannot silently substitute the saved version.
       if (active && ["questions", "scripts", "attachments"].includes(name) && !equal(active, record))
-        throw new Error("恢复失败：关联题目、介绍稿或附件存在同 ID 的不同内容；垃圾箱原记录已保留。");
+        throw new Error(uiText("恢复失败：关联题目、介绍稿或附件存在同 ID 的不同内容；垃圾箱原记录已保留。"));
       if (!active) next[name].push(structuredClone(record));
     }
   }

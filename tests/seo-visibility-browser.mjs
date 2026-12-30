@@ -12,7 +12,7 @@ try {
     check((await page.locator("h1").textContent()).includes(headline), `${language}: full heading is visible without JavaScript`);
     check(await page.locator("html").getAttribute("lang") === language, `${language}: document language is declared`);
     check(await page.locator("main section").count() >= 5, `${language}: complete product, workflow, privacy and limitation content is static`);
-    check(await page.locator('a[href="../examples/interview-prep.json"]').isVisible(), `${language}: the real fictional example is reachable`);
+    check(await page.locator(`a[href="../examples/interview-prep${language === "en" ? ".en" : ""}.json"]`).isVisible(), `${language}: the real fictional example is reachable`);
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language}: mobile description has no horizontal page overflow`);
     const original = await (await context.request.get(new URL(route, baseUrl).href)).text();
     for (const agent of ["Googlebot", "bingbot", "Baiduspider", "OAI-SearchBot", "Claude-SearchBot"]) {
@@ -20,7 +20,7 @@ try {
       check(response.status() === 200 && await response.text() === original, `${language}: simulated ${agent} gets the same public HTML`);
     }
   }
-  for (const [resource, mime] of [["robots.txt", "text/plain"], ["sitemap.xml", "application/xml"], ["examples/interview-prep.json", "application/json"]]) {
+  for (const [resource, mime] of [["bf-visitor.css", "text/css"], ["bf-visitor.js", "text/javascript"], ["site-legal.js", "text/javascript"], ["guide-controls.js", "text/javascript"], ["robots.txt", "text/plain"], ["sitemap.xml", "application/xml"], ["examples/interview-prep.json", "application/json"]]) {
     const response = await context.request.get(new URL(resource, baseUrl).href);
     check(response.status() === 200 && response.headers()["content-type"]?.includes(mime), `${resource}: actual HTTP status and MIME are correct`);
   }

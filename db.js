@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 import { blankState, mergeData, validateState, COLLECTIONS, upgradeLegacyTagColorDefaults, upgradeLegacyInterviewStatuses } from "./core.js";
 import {
   WORKSPACES,
@@ -29,7 +30,7 @@ function database(workspace) {
   const slot = space(workspace);
   if (!globalThis.indexedDB)
     return Promise.reject(
-      new Error("当前浏览器不支持 IndexedDB，请使用现代浏览器打开本地应用。"),
+      new Error(uiText("当前浏览器不支持 IndexedDB，请使用现代浏览器打开本地应用。")),
     );
   if (!slot.openPromise)
     slot.openPromise = new Promise((resolve, reject) => {
@@ -49,7 +50,7 @@ function database(workspace) {
       };
       request.onblocked = () => {
         slot.openPromise = null;
-        reject(new Error("数据库升级被其他窗口阻挡，请关闭旧窗口后重试。"));
+        reject(new Error(uiText("数据库升级被其他窗口阻挡，请关闭旧窗口后重试。")));
       };
     });
   return slot.openPromise;
@@ -58,8 +59,8 @@ function mismatch(source, target) {
   return Object.assign(
     new Error(
       source === "demo"
-        ? "这是演示空间或旧版混合演示备份，不能导入正式档案。请进入演示空间查看；正式档案未改变。"
-        : "这是正式档案备份，不能自动合入演示空间。请切换到正式档案后导入；现有数据未改变。",
+        ? uiText("这是演示空间或旧版混合演示备份，不能导入正式档案。请进入演示空间查看；正式档案未改变。")
+        : uiText("这是正式档案备份，不能自动合入演示空间。请切换到正式档案后导入；现有数据未改变。"),
     ),
     {
       code: "WORKSPACE_MISMATCH",
@@ -141,8 +142,8 @@ export async function loadState(options = {}) {
       slot.generation++;
       resolve(stripScriptHistory(snapshot.state));
     };
-    transaction.onerror = () => reject(failure || transaction.error || new Error("读取失败"));
-    transaction.onabort = () => reject(failure || transaction.error || new Error("读取事务已中止，原始数据未改变。"));
+    transaction.onerror = () => reject(failure || transaction.error || new Error(uiText("读取失败")));
+    transaction.onabort = () => reject(failure || transaction.error || new Error(uiText("读取事务已中止，原始数据未改变。")));
   });
 }
 /** Workspace, snapshot and version lineage are captured now, before either queue can change. */
@@ -188,7 +189,7 @@ export function saveState(state, options = {}) {
           if (expectedVersion === null || expectedVersion !== version) {
             failure = Object.assign(
               new Error(
-                "此空间已被另一窗口更新。当前内容尚未写入，请先导出当前内容，再重新载入并增量导入。",
+                uiText("此空间已被另一窗口更新。当前内容尚未写入，请先导出当前内容，再重新载入并增量导入。"),
               ),
               {
                 code: "CONCURRENT_WRITE",
@@ -223,12 +224,12 @@ export function saveState(state, options = {}) {
           });
         };
         transaction.onerror = () =>
-          reject(failure || transaction.error || new Error("保存失败"));
+          reject(failure || transaction.error || new Error(uiText("保存失败")));
         transaction.onabort = () =>
           reject(
             failure ||
               transaction.error ||
-              new Error("保存事务已中止；原数据未改变"),
+              new Error(uiText("保存事务已中止；原数据未改变")),
           );
       });
     });
@@ -270,19 +271,19 @@ export async function importBackup(file, state, options = {}) {
           ? JSON.parse(await file.text())
           : structuredClone(file);
   } catch {
-    throw new Error("无法读取备份：文件不是有效的 JSON。现有数据未改变。");
+    throw new Error(uiText("无法读取备份：文件不是有效的 JSON。现有数据未改变。"));
   }
   if (payload?.format === "NextRoundLegacyRecovery")
     throw new Error(
-      "这是已停用的旧版混合恢复包，不能作为正式或演示备份导入。现有数据未改变。",
+      uiText("这是已停用的旧版混合恢复包，不能作为正式或演示备份导入。现有数据未改变。"),
     );
   if (payload?.format !== undefined && payload.format !== "NextRound")
-    throw new Error("备份格式不属于 NextRound。");
+    throw new Error(uiText("备份格式不属于 NextRound。"));
   const incoming = payload?.format === "NextRound" ? payload.state : payload;
   const sourceWorkspace = backupWorkspace(payload, incoming);
   if (sourceWorkspace !== workspace) throw mismatch(sourceWorkspace, workspace);
   const mode = options.mode ?? "merge";
-  if (!["merge", "replace"].includes(mode)) throw new Error("未知的导入方式。");
+  if (!["merge", "replace"].includes(mode)) throw new Error(uiText("未知的导入方式。"));
   if (mode === "replace") {
     // Replacement must be self-contained: local references cannot repair an incomplete file.
     validateState(incoming);

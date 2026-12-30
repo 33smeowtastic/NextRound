@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "NextRound · Interview practice",
+  "short_name": "NextRound",
+  "description": "Prepare, rehearse and review interviews on your own device.",
+  "lang": "en",
+  "start_url": "./en/app/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

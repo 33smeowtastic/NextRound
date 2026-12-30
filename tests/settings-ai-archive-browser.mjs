@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 const b=await chromium.launch({headless:true,executablePath:process.env.NEXTROUND_BROWSER,args:['--disable-gpu','--mute-audio']});
@@ -16,19 +16,19 @@ try {
  check((await ai.locator('a[download*="V1.5"]').getAttribute('href'))?.endsWith('/NextRound_AI整理与一键导入通用模板_V1.5.md'),'Settings downloads the current V1.5 template');
  check(await backup.locator('[download],[data-action=import-unified]').count()===0&&await backup.locator('[data-action=export],[data-action=import],[data-action=import-replace]').count()===3,'Backup fold retains backup actions and no duplicate AI actions');
  await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-mobile.png', out)});
- if(!await p.locator('body.theme-dark').count())await p.locator('.side-utilities [data-action=toggle-theme]').click();
+ if(!await p.locator('body.theme-dark').count())await toggleVisitorPreference(p);
  await p.setViewportSize({width:1440,height:900});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const summaryBounds=await p.locator('.settings-panel>summary').evaluateAll(nodes=>nodes.map(n=>({x:Math.round(n.getBoundingClientRect().x),right:n.getBoundingClientRect().right,height:n.getBoundingClientRect().height,panelHeight:n.parentElement.getBoundingClientRect().height,closed:!n.parentElement.open})));
  for(const x of new Set(summaryBounds.map(n=>n.x))){const right=summaryBounds.filter(n=>n.x===x).map(n=>n.right);assert.ok(Math.max(...right)-Math.min(...right)<1)}check(true,'Settings summaries align to a shared right edge in each desktop column');check(summaryBounds.filter(n=>n.closed).every(n=>n.panelHeight<=n.height+2),'Collapsed settings rows retain their summary height beside the expanded AI panel');
- await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-desktop.png', out)});await p.locator('.side-utilities [data-action=toggle-theme]').click();
+ await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-desktop.png', out)});await toggleVisitorPreference(p);
  const lightBounds=await p.locator('.settings-panel>summary').evaluateAll(nodes=>nodes.map(n=>({x:Math.round(n.getBoundingClientRect().x),right:n.getBoundingClientRect().right,height:n.getBoundingClientRect().height,panelHeight:n.parentElement.getBoundingClientRect().height,closed:!n.parentElement.open})));
  for(const x of new Set(lightBounds.map(n=>n.x))){const right=lightBounds.filter(n=>n.x===x).map(n=>n.right);assert.ok(Math.max(...right)-Math.min(...right)<1)}check(lightBounds.filter(n=>n.closed).every(n=>n.panelHeight<=n.height+2),'Light theme overrides preserve aligned settings rows and collapsed heights');
- await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-light-desktop.png', out)});await p.locator('.side-utilities [data-action=toggle-theme]').click();await p.setViewportSize({width:390,height:844});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-light-desktop.png', out)});await toggleVisitorPreference(p);await p.setViewportSize({width:390,height:844});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const bytes=await p.request.get(new URL('assets/', baseUrl).href+encodeURIComponent('通用AI面试训练协议_公开版_V1.0.md'));assert.equal(bytes.status(),200);assert.deepEqual(await bytes.body(),await readFile(new URL('../assets/通用AI面试训练协议_公开版_V1.0.md',import.meta.url)));check(true,'The served protocol is byte-identical to the supplied source');
  await backup.locator('summary').first().click();
  check(await backup.locator('.section-heading [data-action=trash]').count()===0&&await backup.locator('.settings-storage-actions>[data-action=trash]').count()===1,'Trash occupies its own row below the paired device tools');
  report.storageLayouts=[];
  for(const theme of ['light','dark']){
-  if(!await p.locator('body.theme-'+theme).count())await p.locator('.side-utilities [data-action=toggle-theme]').click();
+  if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
   for(const [width,height]of [[320,844],[390,844],[505,764],[507,844],[1440,900]]){
    await p.setViewportSize({width,height});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const geometry=await backup.locator('.settings-backup-panel').evaluate(panel=>{

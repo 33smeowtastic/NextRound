@@ -65,10 +65,12 @@ try{
   await page.setViewportSize({width:390,height:844});await layout(page);await route(page,'knowledge');
   const scripts=page.locator('[data-tab=scripts]');await scripts.focus();await scripts.press('Enter');
   check(await scripts.getAttribute('aria-pressed')==='true'&&await scripts.evaluate(node=>node===document.activeElement),theme+': keyboard group selection keeps focus and announces pressed state after render');
-  const lamp=page.locator('.side-utilities [data-action=toggle-theme]');
+  await page.locator('[data-bfv=settings]').click();
+  const lamp=page.locator('[data-bfv-row=light] [role=switch]');
   await lamp.focus();await lamp.press('Enter');
   check(await lamp.evaluate(node=>node===document.activeElement),theme+': keyboard theme switching preserves its logical focus target');
   await lamp.click();check(await lamp.evaluate(node=>node===document.activeElement),theme+': pointer theme switching preserves its logical focus target');
+  await page.locator('[data-bfv=close]').click();
   const newScript=page.locator('[data-action=new-script]').first();await newScript.focus();await newScript.press('Enter');
   const editor=await namedDialog(page,'editor-dialog');
   check(await page.locator('#entity-form input[name=title]').evaluate(node=>node===document.activeElement),theme+': entity editor starts on its title field');

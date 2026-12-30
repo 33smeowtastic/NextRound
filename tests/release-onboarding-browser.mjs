@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
-import { chromium, baseUrl, testOutput, artifactPath } from './browser-support.mjs';
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from './browser-support.mjs';
 const exampleBytes=await readFile(new URL('../examples/interview-prep.json',import.meta.url));
 const example=JSON.parse(exampleBytes);
 const out=await testOutput(import.meta.url), report={date:new Date().toISOString(),checks:[],errors:[],fixtures:'examples/interview-prep.json',schema:example.import_schema_version};
@@ -85,7 +85,7 @@ try{
  await page.reload();await ready(page);assert.deepEqual(await stored(page),trained);check(true,'Refreshing restores the edited question and completed practice record');
  await page.close();page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));await page.goto(new URL('#/knowledge',baseUrl).href);await ready(page);
  assert.deepEqual(await stored(page),trained);check(true,'Closing and reopening the app tab within the same browser origin retains the formal archive');
- await page.locator('.side-utilities [data-action=toggle-theme]').click();
+ await toggleVisitorPreference(page);
  check(await page.locator('body.theme-light').count()===1&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'The real sample remains readable in the light 390px knowledge view');
  await page.screenshot({path:artifactPath('example-knowledge-light-390.png',out)});
  await page.locator('.side-utilities a[href="#/settings"]').click();await page.locator('.settings-panel[data-section=backup]>summary').click();

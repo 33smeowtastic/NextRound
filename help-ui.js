@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 /** Small, shared explanations. Text-only content and delegated interactions. */
 let sequence = 0;
 let initialized = false;
@@ -6,7 +7,7 @@ let leaveTimer = null;
 let observer;
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
-export function helpTip(text, label = "查看说明", id) {
+export function helpTip(text, label = uiText("查看说明"), id) {
   const panelId = id ? String(id) : `help-tip-${++sequence}`;
   return `<span class="inline-help"><button type="button" class="help-trigger" data-help-trigger="${escapeHTML(panelId)}" aria-label="${escapeHTML(label)}" aria-expanded="false" aria-controls="${escapeHTML(panelId)}" aria-describedby="${escapeHTML(panelId)}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="7.8" r=".9" fill="currentColor"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><span id="${escapeHTML(panelId)}" class="help-popover" data-help-panel popover="manual" role="tooltip">${escapeHTML(text)}</span></span>`;
 }

@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 // launch + newContext creates disposable storage, never a persistent user profile.
@@ -17,18 +17,20 @@ async function fresh(width = 390, height = 844) {
 }
 const ready = async (page) => page.locator("html:not([data-starting])").waitFor();
 async function controls(page, width, height) {
-  const result = await page.evaluate(() => ({ actions: [...document.querySelector(".side-utilities").children].map((node) => ({
+  const result = await page.evaluate(() => ({ actions: [...document.querySelector(".side-utilities").children].filter(node => node.offsetWidth).map((node) => ({
     action: node.dataset.action || (node.hasAttribute("data-corner-share") ? "share" : node.getAttribute("href")),
     dots: node.querySelectorAll("svg.led-icon circle").length,
     y: node.getBoundingClientRect().y, x: node.getBoundingClientRect().x, width: node.getBoundingClientRect().width,
   })), cornerShares: document.querySelectorAll(".shell .site-controls [data-corner-share]").length, overflow: document.documentElement.scrollWidth > innerWidth + 1 }));
-  assert.deepEqual(result.actions.map((a) => a.action), ["toggle-theme", "share", "#/settings", "#/"]);
-  check(result.actions.every((a, i) => a.dots > 5 && (i === 0 || a.y > result.actions[i - 1].y)), `Four LED sidebar actions follow light/share/settings/home order at ${width}px`);
+  assert.deepEqual(result.actions.map((a) => a.action), ["#/settings", "#/"]);
+  check(result.actions.every((a, i) => a.dots > 5 && (i === 0 || a.y > result.actions[i - 1].y)), `Data settings and home remain ordered in the LED sidebar at ${width}px`);
   check(result.cornerShares === 0 && !result.overflow, `Workspace corner has no duplicate share and no horizontal overflow at ${width}px`);
-  const theme = page.locator(".side-utilities [data-action=toggle-theme]"); await theme.click();
-  check(await theme.locator("svg.led-icon circle").count() > 5 && await theme.locator(".nav-label").count() === 1, `Theme toggling keeps LED artwork and its navigation label at ${width}px`);
-  await page.locator(".side-utilities [data-corner-share]").click();
-  check(await page.evaluate(expected => window.__shared.at(-1)?.url === expected, baseUrl), `Sidebar share exposes only the application entrance at ${width}px`);
+  await page.locator('[data-bfv=settings]').click();
+  const theme = page.locator('[data-bfv-row=light] [role=switch]');
+  await theme.click();
+  check(await theme.getAttribute("aria-checked")==="true", `Workspace theme updates in the settings drawer at ${width}px`);
+  await page.locator('[data-bfv=share]').click();
+  check(await page.evaluate(expected => window.__shared.at(-1)?.url === expected, baseUrl), `Drawer share exposes only the application entrance at ${width}px`);
   evidence.layouts.push({ width, height, ...result });
 }
 try {
@@ -39,29 +41,26 @@ try {
       light: document.querySelector('.scene-angel').src,
       dark: document.querySelector('.scene-demon').src,
     }));
-    const order = await page.locator(".portal .site-controls").evaluate((node) => [...node.children].map((button) => button.dataset.action || (button.hasAttribute("data-corner-share") ? "share" : button.className)));
-    check(order[0] === "toggle-theme" && order[1] === "share", `Homepage theme control is first and share remains next at ${width}px`);
+    const order = await page.locator('.portal .bfv-bar button').evaluateAll(nodes => nodes.map(node => node.dataset.bfv));
+    assert.deepEqual(order, ['sound', 'settings']);
     assert.equal(await page.locator(".poster-motto").textContent(), "Solve et Coagula");
-    await page.locator(".portal [data-action=toggle-theme]").hover();
-    const lampHover = await page.locator(".portal [data-action=toggle-theme]").evaluate((node) => getComputedStyle(node).backgroundColor);
-    await page.locator(".portal [data-corner-share]").hover();
-    const shareHover = await page.locator(".portal [data-corner-share]").evaluate((node) => getComputedStyle(node).backgroundColor);
-    check(lampHover === shareHover, `Homepage lamp hover matches its neighbouring controls at ${width}px`);
-    await page.locator(".portal [data-action=toggle-theme]").click(); assert.equal(await page.locator(".poster-motto").textContent(), "Invenies Occultum Lapidem");
-    await page.locator(".portal [data-action=toggle-theme]").hover();
-    const lightLampHover = await page.locator(".portal [data-action=toggle-theme]").evaluate((node) => getComputedStyle(node).backgroundColor);
-    await page.locator(".portal [data-corner-share]").hover();
-    check(lightLampHover === await page.locator(".portal [data-corner-share]").evaluate((node) => getComputedStyle(node).backgroundColor), `Light homepage lamp hover also matches its neighbours at ${width}px`);
-    await page.locator(".portal [data-action=toggle-theme]").click(); assert.equal(await page.locator(".poster-motto").textContent(), "Solve et Coagula");
+    await page.locator('[data-bfv=settings]').click();
+    check(await page.locator('[data-bfv=share]').isVisible() && await page.locator('[data-bfv=feedback]').isVisible(), `Homepage settings include share and feedback at ${width}px`);
+    const lamp = page.locator('[data-bfv-row=light] [role=switch]');
+    await lamp.click();
+    assert.equal(await page.locator(".poster-motto").textContent(), "Invenies Occultum Lapidem");
+    await lamp.click();
+    assert.equal(await page.locator(".poster-motto").textContent(), "Solve et Coagula");
+    await page.locator('[data-bfv=close]').click();
     check(true, `Both homepage mottoes update immediately at ${width}px`);
     await page.locator('.entry-cta[href="#/dashboard"]').click(); await page.locator(".shell").waitFor(); await controls(page, width, height);
     await page.locator('.sidebar>.nav a[href="#/train"]').click(); await page.locator(".training-layout").waitFor();
     check(await page.locator(".train-config[open]").count() === 1 && await page.locator("#train-difficulty").count() === 1, `Formal entry reaches a complete training room after workspace reset at ${width}px`);
     const stageArt = () => page.locator('.training-stage').evaluate(node => getComputedStyle(node).backgroundImage);
     check((await stageArt()).includes(homepageArt.light), `Heaven training uses the current homepage angel at ${width}px`);
-    await page.locator('.side-utilities [data-action=toggle-theme]').click();
+    await toggleVisitorPreference(page);
     check((await stageArt()).includes(homepageArt.dark), `Hell training immediately uses the current homepage fallen angel at ${width}px`);
-    await page.locator('.side-utilities [data-action=toggle-theme]').click();
+    await toggleVisitorPreference(page);
     check((await stageArt()).includes(homepageArt.light), `Returning to Heaven restores the angel without reloading at ${width}px`);
     await page.locator('[data-action=train-mode][data-mode=self]').click(); assert.equal(await page.locator("#train-script option").count(), 1);
     await page.locator('[data-action=timer-toggle]').click(); await page.waitForFunction(() => document.querySelector('[data-action="timer-toggle"]')?.textContent.includes("暂停训练"));
@@ -69,7 +68,7 @@ try {
     check(true, `An empty formal profile supports free introduction training without jobs or scripts at ${width}px`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: artifactPath(`training-formal-${width}.png`, out), fullPage: true });
-    await page.locator('.side-utilities [data-action=toggle-theme]').click();
+    await toggleVisitorPreference(page);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: artifactPath(`training-formal-dark-${width}.png`, out), fullPage: true });
     await page.locator('.side-utilities a[href="#/"]').click(); await page.locator("[data-action=demo]").click();

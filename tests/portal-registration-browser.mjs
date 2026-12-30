@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, readFile, copyFile } from 'node:fs/promises';
 const out = await testOutput(import.meta.url); await mkdir(out,{recursive:true});
@@ -42,12 +42,12 @@ try{
  }
  await p.goto(baseUrl);await ready();
  check(await p.locator('body.theme-light').count()===1,'A fresh archive defaults to the Heaven world');
- check(await p.locator('.site-controls>button').first().getAttribute('data-action')==='toggle-theme','Home lamp is the first toolbar action');
+ assert.deepEqual(await p.locator('.site-controls .bfv-bar button').evaluateAll(nodes=>nodes.map(n=>n.dataset.bfv)),['sound','settings']);
  for(const [w,h]of [[320,764],[390,844],[507,764],[1280,697],[1440,900]]){
   await p.setViewportSize({width:w,height:h});
   const states=[];
   for(const theme of ['light','dark']){
-   if(!await p.locator('body.theme-'+theme).count())await p.locator('[data-action="toggle-theme"]').click();
+   if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
    const icon=await p.locator('.theme-toggle svg').innerHTML();
    check(theme==='light'?icon.includes('<circle'):icon.includes('A8.5'),`${w}px ${theme}: current sun/moon icon is present`);
    const m=await measure();states.push(m);
@@ -60,13 +60,13 @@ try{
  }
  await p.setViewportSize({width:507,height:764});
  for(const theme of ['light','dark']){
-  if(!await p.locator('body.theme-'+theme).count())await p.locator('[data-action="toggle-theme"]').click();
+  if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
   await p.reload();await ready();
   const icon=await p.locator('.theme-toggle svg').innerHTML();
   check(theme==='light'?icon.includes('<circle'):icon.includes('A8.5'),`${theme}: first render after reload has the actual sun/moon icon`);
  }
  await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
- const expected=['duality.css?v=guide-polish-20261025','review-ui.css?v=guide-polish-20261025','chrome-review.css?v=guide-polish-20261025','knowledge-guide.js','paired-bgm.js','portal-motion.js?v=guide-polish-20261025','assets/v3-portal/angel-cutout.png','assets/v3-portal/demon-cutout.png','assets/v3-portal/wizard-cutout.png','assets/audio/hermetic-geometry-heaven.mp3','assets/audio/hermetic-geometry-hell.mp3','assets/通用AI面试训练协议_公开版_V1.0.md'];
+ const expected=['bf-visitor.css','bf-visitor.js','site-legal.js','guide-controls.js','duality.css?v=guide-polish-20261025','review-ui.css?v=guide-polish-20261025','chrome-review.css?v=guide-polish-20261025','knowledge-guide.js','paired-bgm.js','portal-motion.js?v=guide-polish-20261025','assets/v3-portal/angel-cutout.png','assets/v3-portal/demon-cutout.png','assets/v3-portal/wizard-cutout.png','assets/audio/hermetic-geometry-heaven.mp3','assets/audio/hermetic-geometry-hell.mp3','assets/通用AI面试训练协议_公开版_V1.0.md'];
  const workerResponse=await p.request.get(new URL('sw.js',baseUrl).href);
  assert.equal(workerResponse.status(),200);
  const workerText=await workerResponse.text(),cacheName=workerText.match(/const CACHE\s*=\s*["']([^"']+)["']/)?.[1];
@@ -85,7 +85,7 @@ try{
  await p.screenshot({path:file('guide-offline-507.png')});
  await p.locator('.sidebar>.nav a[href="#/train"]').click();await p.locator('.training-stage').waitFor();
  for(const theme of ['dark','light']){
-  if(!await p.locator('body.theme-'+theme).count())await p.locator('.side-utilities [data-action="toggle-theme"]').click();
+  if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
   const art=await p.locator('.training-stage').evaluate(async node=>{
    const url=getComputedStyle(node).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)[1];
    const image=new Image();image.src=url;await image.decode();return {path:new URL(url).pathname,decoded:image.naturalWidth>0};

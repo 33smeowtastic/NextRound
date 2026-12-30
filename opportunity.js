@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 /** Opportunity vocabulary and editable local rubrics. No policy or probability claims. */
 export const ORGANIZATION_KINDS = Object.freeze(["enterprise", "public"]);
 /** Monthly salary bounds are stored in yuan; the original salary text remains untouched. */
@@ -24,7 +25,7 @@ export function formatSalaryRange(job = {}) {
   const explicitMonths = Number(job?.months);
   const months = Number.isInteger(explicitMonths) && explicitMonths > 0 && explicitMonths <= 36
     ? explicitMonths : parsed?.months;
-  const withMonths = salary => months ? salary + " × " + months + "个月" : salary;
+  const withMonths = salary => months ? salary + " × " + months + uiText("个月") : salary;
   const asK = value => value / 1000 + "k";
   if (Number.isFinite(low) && low > 0 && Number.isFinite(high) && high >= low) return withMonths(low === high ? asK(low) : asK(low) + "~" + asK(high));
   if (Number.isFinite(low) && low > 0) return withMonths(asK(low));
@@ -131,38 +132,38 @@ export function statusesFor(job, organization) {
 }
 export function trackLabel(job, organization) {
   return {
-    enterprise: "企业求职",
-    "civil-service": "公务员招录",
-    "public-institution": "事业单位招录",
+    enterprise: uiText("企业求职"),
+    "civil-service": uiText("公务员招录"),
+    "public-institution": uiText("事业单位招录"),
   }[getTrack(job, organization)];
 }
 const enterpriseLabels = Object.freeze({
-  organization: "公司",
-  organizations: "公司档案",
-  job: "岗位",
-  jobs: "招聘岗位",
+  organization: uiText("公司"),
+  organizations: uiText("公司档案"),
+  job: uiText("岗位"),
+  jobs: uiText("招聘岗位"),
   requirements: "JD",
-  feedback: "招聘反馈",
-  assessment: "企业意向",
-  decision: "Offer 决策",
-  report: "求职记录",
-  pipeline: "求职进程",
-  interviewer: "面试官",
-  requirementsHint: "保留 JD 原文与招聘方说明",
+  feedback: uiText("招聘反馈"),
+  assessment: uiText("企业意向"),
+  decision: uiText("Offer 决策"),
+  report: uiText("求职记录"),
+  pipeline: uiText("求职进程"),
+  interviewer: uiText("面试官"),
+  requirementsHint: uiText("保留 JD 原文与招聘方说明"),
 });
 const publicLabels = Object.freeze({
-  organization: "招录单位",
-  organizations: "单位档案",
-  job: "招录职位",
-  jobs: "招录职位",
-  requirements: "职位要求",
-  feedback: "考试与招录记录",
-  assessment: "招录流程进展",
-  decision: "报考与录用决策",
-  report: "备考与招录记录",
-  pipeline: "招录流程",
-  interviewer: "考官 / 面试记录",
-  requirementsHint: "自行填写职位要求与资格条件，依据本人核实的材料",
+  organization: uiText("招录单位"),
+  organizations: uiText("单位档案"),
+  job: uiText("招录职位"),
+  jobs: uiText("招录职位"),
+  requirements: uiText("职位要求"),
+  feedback: uiText("考试与招录记录"),
+  assessment: uiText("招录流程进展"),
+  decision: uiText("报考与录用决策"),
+  report: uiText("备考与招录记录"),
+  pipeline: uiText("招录流程"),
+  interviewer: uiText("考官 / 面试记录"),
+  requirementsHint: uiText("自行填写职位要求与资格条件，依据本人核实的材料"),
 });
 export function labelsFor(job, organization) {
   return isPublicJob(job, organization) ? publicLabels : enterpriseLabels;

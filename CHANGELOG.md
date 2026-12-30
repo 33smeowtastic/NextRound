@@ -4,6 +4,11 @@
 
 This file records version changes. The application version comes from `package.json`; use actual commits and validation records for repository, tag and deployment identity.
 
+## 1.1.1
+
+- 访客设置整合灯光、环境动效、分享和反馈，声音独立开关。说明页在设置中切换语言，页脚直达相应语言的版权、服务条款、隐私政策、退款政策和联系页。 / Visitor settings group lighting, motion, sharing and feedback. Sound has its own switch. The guides offer a language switch and direct links to copyright, terms of service, privacy, refund and contact pages in each language.
+- 让首页与中英文使用说明指向同一款应用和发布者骨汤造物所，补充发条市集入口。保留本机档案、隐私与抓取设置。 / Connect the app and both guides to Brothforge and Stall & Sprocket. Local records, privacy controls and crawler preferences are unchanged.
+
 ## 1.1.0
 
 - 亮版与暗版可分别设置自选强调色，并提供快速选色；动作、选中态和光门细节随之变化，状态标签、品牌标志及加载页保持固定语义。 / Set separate custom accents for light and dark themes, with quick choices; action states and portal details follow the accent while status labels, branding and loading retain their semantics.

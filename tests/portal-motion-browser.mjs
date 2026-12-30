@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.NEXTROUND_BROWSER, args: ['--disable-gpu', '--mute-audio'] });
@@ -49,10 +49,10 @@ try {
   await page.waitForFunction(() => Math.abs(parseFloat(document.querySelector('.portal').style.getPropertyValue('--portal-pointer-x'))) < .0006);
   check((await value(page)).layers.every(layer => Math.abs(layer.x) < .01 && Math.abs(layer.y) < .01), 'Pointer exit smoothly returns every layer to its original layout');
   await page.mouse.move(100, 160);
-  await page.locator('[data-corner-motion]').click();
+  await toggleVisitorPreference(page, "motion");
   await page.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'off');
   check((await value(page)).layers.every(layer => Math.abs(layer.x) < .01 && Math.abs(layer.y) < .01), 'Motion off cancels the frame and zeros all depth offsets');
-  await page.locator('[data-corner-motion]').click();
+  await toggleVisitorPreference(page, "motion");
   await page.waitForFunction(() => document.querySelector('.portal').dataset.portalMotion === 'on');
   await page.evaluate(() => { window.__oldPortal = document.querySelector('.portal'); location.hash = '/dashboard'; });
   await page.locator('.shell').waitFor();
@@ -83,8 +83,8 @@ try {
   for (const outcome of ['granted', 'denied']) {
     const phone = await setup({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, outcome);
     check(await phone.page.evaluate(() => window.__permissionRequests === 0), `${outcome}: sensor permission is never requested on page load`);
-    await phone.page.locator('[data-corner-motion]').click();
-    await phone.page.locator('[data-corner-motion]').click();
+    await toggleVisitorPreference(phone.page, "motion");
+    await toggleVisitorPreference(phone.page, "motion");
     await phone.page.waitForFunction(() => window.__permissionRequests === 1);
     check(await phone.page.evaluate(() => window.__permissionRequests === 1), `${outcome}: one explicit motion-enable click requests access once`);
     await phone.page.waitForFunction((outcome) => document.querySelector('.portal').dataset.gravityState === (outcome === 'granted' ? 'listening' : 'denied'), outcome);

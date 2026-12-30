@@ -1,3 +1,4 @@
+import { uiText, dimensionLabel } from "./language.js";
 /** Shared, offline-only domain model. No browser or network dependency. */
 import {
   ENTERPRISE_STATUSES,
@@ -194,29 +195,29 @@ function canonical(x) {
       : x;
 }
 function requireValue(test, message) {
-  if (!test) throw new Error(`数据校验失败：${message}`);
+  if (!test) throw new Error(uiText("数据校验失败：{0}", message));
 }
-function jsonSafe(value, path = "数据", depth = 0) {
-  requireValue(depth < 80, `${path} 嵌套过深`);
+function jsonSafe(value, path = uiText("数据"), depth = 0) {
+  requireValue(depth < 80, uiText("{0} 嵌套过深", path));
   if (value === null || typeof value === "string" || typeof value === "boolean")
     return;
   if (typeof value === "number") {
-    requireValue(Number.isFinite(value), `${path} 数字无效`);
+    requireValue(Number.isFinite(value), uiText("{0} 数字无效", path));
     return;
   }
   requireValue(
     Array.isArray(value) || object(value),
-    `${path} 必须是可备份的 JSON 数据`,
+    uiText("{0} 必须是可备份的 JSON 数据", path),
   );
   requireValue(
     Array.isArray(value) ||
       [Object.prototype, null].includes(Object.getPrototypeOf(value)),
-    `${path} 对象类型无效`,
+    uiText("{0} 对象类型无效", path),
   );
   for (const [key, item] of Object.entries(value)) {
     requireValue(
       !["__proto__", "prototype", "constructor"].includes(key),
-      `${path} 含保留字段`,
+      uiText("{0} 含保留字段", path),
     );
     jsonSafe(item, `${path}.${key}`, depth + 1);
   }
@@ -281,85 +282,85 @@ const referenceArrays = {
   jobIds: "jobs",
 };
 function validateEntity(record, path, collection, organization = null) {
-  requireValue(object(record), `${path} 不是对象`);
+  requireValue(object(record), uiText("{0} 不是对象", path));
   requireValue(
     typeof record.id === "string" &&
       record.id.trim().length > 0 &&
       record.id.length <= 200,
-    `${path}.id 无效`,
+    uiText("{0}.id 无效", path),
   );
   requireValue(
     date(record.createdAt) && date(record.updatedAt),
-    `${path} 日期无效`,
+    uiText("{0} 日期无效", path),
   );
   requireValue(
     Date.parse(record.updatedAt) >= Date.parse(record.createdAt),
-    `${path} 更新日期早于创建日期`,
+    uiText("{0} 更新日期早于创建日期", path),
   );
   requireValue(
     Number.isInteger(record.revision) && record.revision >= 1,
-    `${path}.revision 无效`,
+    uiText("{0}.revision 无效", path),
   );
   for (const key of stringFields)
     if (record[key] !== undefined)
       requireValue(
         typeof record[key] === "string",
-        `${path}.${key} 必须是文本`,
+        uiText("{0}.{1} 必须是文本", path, key),
       );
   if (record.source !== undefined)
-    requireValue(typeof record.source === "string" || collection === "jobs" && object(record.source), `${path}.source 必须是文本或岗位来源对象`);
+    requireValue(typeof record.source === "string" || collection === "jobs" && object(record.source), uiText("{0}.source 必须是文本或岗位来源对象", path));
   if (["companies", "jobs"].includes(collection) && record.tags !== undefined) {
-    requireValue(Array.isArray(record.tags), `${path} 标签必须是数组`);
+    requireValue(Array.isArray(record.tags), uiText("{0} 标签必须是数组", path));
     const tagIds = new Set();
     for (const tag of record.tags) {
       // Older job records could store free text tags; preserve these existing archives.
       if (collection === "jobs" && typeof tag === "string") continue;
-      requireValue(object(tag) && typeof tag.name === "string" && TAG_COLORS.includes(tag.color) && (tag.detail === undefined || typeof tag.detail === "string") && (tag.veto === undefined || typeof tag.veto === "boolean"), `${path} 标签无效`);
+      requireValue(object(tag) && typeof tag.name === "string" && TAG_COLORS.includes(tag.color) && (tag.detail === undefined || typeof tag.detail === "string") && (tag.veto === undefined || typeof tag.veto === "boolean"), uiText("{0} 标签无效", path));
       if (tag.id !== undefined) {
-        requireValue(typeof tag.id === "string" && tag.id.trim() && tag.id.length <= 200 && !tagIds.has(tag.id), `${path} 标准标签 ID 无效或重复`);
+        requireValue(typeof tag.id === "string" && tag.id.trim() && tag.id.length <= 200 && !tagIds.has(tag.id), uiText("{0} 标准标签 ID 无效或重复", path));
         tagIds.add(tag.id);
         if (tag.weight !== undefined)
-          requireValue(typeof tag.weight === "number" && Number.isFinite(tag.weight) && tag.weight >= 0, `${path} 标签权重无效`);
+          requireValue(typeof tag.weight === "number" && Number.isFinite(tag.weight) && tag.weight >= 0, uiText("{0} 标签权重无效", path));
       } else {
-        requireValue(["red", "green"].includes(tag.color) && typeof tag.weight === "number" && Number.isFinite(tag.weight) && tag.weight >= 0, `${path} 旧红绿标签无效`);
+        requireValue(["red", "green"].includes(tag.color) && typeof tag.weight === "number" && Number.isFinite(tag.weight) && tag.weight >= 0, uiText("{0} 旧红绿标签无效", path));
       }
     }
   }
   if (collection === "contentCards") {
-    requireValue(typeof record.title === "string" && typeof record.content === "string", `${path} 素材卡标题和正文必须是文本`);
-    if (record.variant !== undefined) requireValue(typeof record.variant === "string", `${path}.variant 素材版本必须是文本`);
+    requireValue(typeof record.title === "string" && typeof record.content === "string", uiText("{0} 素材卡标题和正文必须是文本", path));
+    if (record.variant !== undefined) requireValue(typeof record.variant === "string", uiText("{0}.variant 素材版本必须是文本", path));
     if (record.tags !== undefined)
-      requireValue(Array.isArray(record.tags) && record.tags.every((tag) => typeof tag === "string"), `${path} 标签必须是文本数组`);
+      requireValue(Array.isArray(record.tags) && record.tags.every((tag) => typeof tag === "string"), uiText("{0} 标签必须是文本数组", path));
   }
   if (collection === "questions" && record.difficulty !== undefined && record.difficulty !== null && record.difficulty !== "")
-    requireValue(QUESTION_DIFFICULTIES.includes(record.difficulty) || suggestQuestionDifficulty(record.difficulty), `${path}.difficulty 只能是天堂／人间／地狱；旧题仅兼容易／中／难`);
+    requireValue(QUESTION_DIFFICULTIES.includes(record.difficulty) || suggestQuestionDifficulty(record.difficulty), uiText("{0}.difficulty 只能是天堂／人间／地狱；旧题仅兼容易／中／难", path));
   if (collection === "scheduleItems") {
-    requireValue(typeof record.title === "string" && record.title.trim(), `${path} 日程标题不能为空`);
-    requireValue(date(record.startsAt) && /T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(record.startsAt), `${path}.startsAt 必须是含时区的有效 ISO 日期时间`);
-    requireValue(SCHEDULE_TYPES.includes(record.type), `${path}.type 日程类型无效`);
+    requireValue(typeof record.title === "string" && record.title.trim(), uiText("{0} 日程标题不能为空", path));
+    requireValue(date(record.startsAt) && /T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(record.startsAt), uiText("{0}.startsAt 必须是含时区的有效 ISO 日期时间", path));
+    requireValue(SCHEDULE_TYPES.includes(record.type), uiText("{0}.type 日程类型无效", path));
     if (record.completed !== undefined)
-      requireValue(typeof record.completed === "boolean", `${path}.completed 必须是布尔值`);
+      requireValue(typeof record.completed === "boolean", uiText("{0}.completed 必须是布尔值", path));
     for (const field of ["companyId", "interviewId", "knowledgeId"])
       if (record[field] !== undefined && record[field] !== null && record[field] !== "")
-        requireValue(typeof record[field] === "string" && record[field].trim() && record[field].length <= 200, `${path}.${field} 关联 ID 无效`);
+        requireValue(typeof record[field] === "string" && record[field].trim() && record[field].length <= 200, uiText("{0}.{1} 关联 ID 无效", path, field));
     const hasKnowledge = record.knowledgeId !== undefined && record.knowledgeId !== null && record.knowledgeId !== "";
-    requireValue(hasKnowledge ? ["questions", "scripts", "contentCards"].includes(record.knowledgeKind) : record.knowledgeKind === undefined || record.knowledgeKind === null || record.knowledgeKind === "", `${path} 知识库类型与关联 ID 必须成对提供`);
+    requireValue(hasKnowledge ? ["questions", "scripts", "contentCards"].includes(record.knowledgeKind) : record.knowledgeKind === undefined || record.knowledgeKind === null || record.knowledgeKind === "", uiText("{0} 知识库类型与关联 ID 必须成对提供", path));
     for (const field of ["companyName", "interviewTitle", "knowledgeTitle"])
-      if (record[field] !== undefined) requireValue(typeof record[field] === "string", `${path}.${field} 快照必须是文本`);
+      if (record[field] !== undefined) requireValue(typeof record[field] === "string", uiText("{0}.{1} 快照必须是文本", path, field));
   }
   if (record.composition !== undefined) {
-    requireValue(["questions", "scripts"].includes(collection) && Array.isArray(record.composition), `${path}.composition 分段结构无效`);
+    requireValue(["questions", "scripts"].includes(collection) && Array.isArray(record.composition), uiText("{0}.composition 分段结构无效", path));
     const partIds = new Set();
     for (const part of record.composition) {
-      requireValue(object(part) && typeof part.id === "string" && part.id.trim() && part.id.length <= 200 && !partIds.has(part.id), `${path}.composition 分段 ID 无效或重复`);
-      requireValue(part.sourceCardId === null || (typeof part.sourceCardId === "string" && part.sourceCardId.trim() && part.sourceCardId.length <= 200), `${path}.composition 来源卡片 ID 无效`);
-      requireValue(typeof part.title === "string" && typeof part.text === "string" && (part.variant === undefined || typeof part.variant === "string"), `${path}.composition 分段内容必须是文本`);
+      requireValue(object(part) && typeof part.id === "string" && part.id.trim() && part.id.length <= 200 && !partIds.has(part.id), uiText("{0}.composition 分段 ID 无效或重复", path));
+      requireValue(part.sourceCardId === null || (typeof part.sourceCardId === "string" && part.sourceCardId.trim() && part.sourceCardId.length <= 200), uiText("{0}.composition 来源卡片 ID 无效", path));
+      requireValue(typeof part.title === "string" && typeof part.text === "string" && (part.variant === undefined || typeof part.variant === "string"), uiText("{0}.composition 分段内容必须是文本", path));
       partIds.add(part.id);
     }
     const contentKey = collection === "questions" ? "answer" : "content";
-    requireValue(typeof record[contentKey] === "string", `${path} 正文必须是文本`);
+    requireValue(typeof record[contentKey] === "string", uiText("{0} 正文必须是文本", path));
     if (record.composition.length)
-      requireValue(record[contentKey] === record.composition.map((part) => part.text).join("\n\n"), `${path} 正文与 composition 分段不一致`);
+      requireValue(record[contentKey] === record.composition.map((part) => part.text).join("\n\n"), uiText("{0} 正文与 composition 分段不一致", path));
   }
   for (const key of numberFields)
     if (record[key] !== undefined && record[key] !== null && record[key] !== "")
@@ -367,7 +368,7 @@ function validateEntity(record, path, collection, organization = null) {
         typeof record[key] === "number" &&
           Number.isFinite(record[key]) &&
           record[key] >= 0,
-        `${path}.${key} 必须是非负数字`,
+        uiText("{0}.{1} 必须是非负数字", path, key),
       );
   for (const key of ["examYear", "rank", "vacancies"])
     if (record[key] !== undefined && record[key] !== null && record[key] !== "")
@@ -375,18 +376,18 @@ function validateEntity(record, path, collection, organization = null) {
         Number.isInteger(record[key]) &&
           record[key] >= (key === "vacancies" ? 0 : 1) &&
           (key !== "examYear" || record[key] <= 9999),
-        `${path}.${key} 必须是有效整数`,
+        uiText("{0}.{1} 必须是有效整数", path, key),
       );
   for (const key of ["applicationDeadline", "writtenDate"])
     if (record[key] !== undefined && record[key] !== null && record[key] !== "")
-      requireValue(date(record[key]), `${path}.${key} 日期无效`);
+      requireValue(date(record[key]), uiText("{0}.{1} 日期无效", path, key));
   if (collection === "companies" && record.kind !== undefined)
     requireValue(
       ORGANIZATION_KINDS.includes(record.kind),
-      `${path}.kind 组织类型无效`,
+      uiText("{0}.kind 组织类型无效", path),
     );
   if (record.track !== undefined)
-    requireValue(TRACKS.includes(record.track), `${path}.track 岗位类型无效`);
+    requireValue(TRACKS.includes(record.track), uiText("{0}.track 岗位类型无效", path));
   if (
     collection === "jobs" &&
     record.track !== undefined &&
@@ -394,65 +395,65 @@ function validateEntity(record, path, collection, organization = null) {
   )
     requireValue(
       (record.track === "enterprise") === (organization.kind === "enterprise"),
-      `${path}.track 与关联组织类型不匹配`,
+      uiText("{0}.track 与关联组织类型不匹配", path),
     );
   for (const key of ["scheduledAt", "startedAt", "endedAt", "date"])
-    if (record[key]) requireValue(date(record[key]), `${path}.${key} 日期无效`);
+    if (record[key]) requireValue(date(record[key]), uiText("{0}.{1} 日期无效", path, key));
   for (const key of ["tags", "versions", "answers", "history", "questions"])
     if (record[key] !== undefined)
-      requireValue(Array.isArray(record[key]), `${path}.${key} 必须是数组`);
+      requireValue(Array.isArray(record[key]), uiText("{0}.{1} 必须是数组", path, key));
   if (record.status !== undefined)
     requireValue(
       typeof record.status === "string",
-      `${path}.status 必须是文本`,
+      uiText("{0}.status 必须是文本", path),
     );
   if (record.status !== undefined && collection === "jobs")
     requireValue(
       statusesFor(record, organization).includes(record.status),
-      `${path}.status 无效`,
+      uiText("{0}.status 无效", path),
     );
   if (collection === "jobs")
     for (const field of ["personalIntent", "employerIntent"])
       if (record[field] !== undefined && record[field] !== null)
-        requireValue(typeof record[field] === "number" && Number.isFinite(record[field]) && record[field] >= 0 && record[field] <= 100, `${path}.${field} 必须为 0—100`);
+        requireValue(typeof record[field] === "number" && Number.isFinite(record[field]) && record[field] >= 0 && record[field] <= 100, uiText("{0}.{1} 必须为 0—100", path, field));
   if (record.status !== undefined && collection === "interviews")
     requireValue(
       ["待面试", "待确认", "已完成", "已取消"].includes(record.status),
-      `${path}.status 无效`,
+      uiText("{0}.status 无效", path),
     );
   if (record.ratings !== undefined) {
-    requireValue(object(record.ratings), `${path}.ratings 无效`);
+    requireValue(object(record.ratings), uiText("{0}.ratings 无效", path));
     for (const value of Object.values(record.ratings))
       requireValue(
         typeof value === "number" && value >= 0 && value <= 10,
-        `${path}.ratings 必须为 0—10`,
+        uiText("{0}.ratings 必须为 0—10", path),
       );
   }
 }
 function validateSettings(settings) {
-  requireValue(object(settings), "settings 无效");
+  requireValue(object(settings), uiText("settings 无效"));
   requireValue(
     Array.isArray(settings.keywords) &&
       settings.keywords.every((k) => typeof k === "string"),
-    "关键词必须是文本数组",
+    uiText("关键词必须是文本数组"),
   );
   requireValue(
     object(settings.synonyms) &&
       Object.values(settings.synonyms).every(
         (v) => Array.isArray(v) && v.every((x) => typeof x === "string"),
       ),
-    "同义词必须是文本数组映射",
+    uiText("同义词必须是文本数组映射"),
   );
   if (settings.contentCardTagOrder !== undefined) {
     requireValue(
       Array.isArray(settings.contentCardTagOrder) &&
         settings.contentCardTagOrder.every((tag) => typeof tag === "string" && tag.trim()) &&
         new Set(settings.contentCardTagOrder.map((tag) => tag.trim())).size === settings.contentCardTagOrder.length,
-      "素材卡标签顺序必须是不重复的非空文本数组",
+      uiText("素材卡标签顺序必须是不重复的非空文本数组"),
     );
   }
   function validateDimensions(dimensions, label) {
-    requireValue(Array.isArray(dimensions), `${label}必须是数组`);
+    requireValue(Array.isArray(dimensions), uiText("{0}必须是数组", label));
     const ids = new Set();
     for (const d of dimensions) {
       requireValue(
@@ -464,21 +465,21 @@ function validateSettings(settings) {
           typeof d.weight === "number" &&
           Number.isFinite(d.weight) &&
           d.weight >= 0,
-        `${label}无效或 ID 重复`,
+        uiText("{0}无效或 ID 重复", label),
       );
       ids.add(d.id);
     }
   }
-  validateDimensions(settings.dimensions, "评分维度");
+  validateDimensions(settings.dimensions, uiText("评分维度"));
   if (settings.publicDimensions !== undefined)
-    validateDimensions(settings.publicDimensions, "公招评分维度");
+    validateDimensions(settings.publicDimensions, uiText("公招评分维度"));
   if (settings.publicStageScores !== undefined) {
-    requireValue(object(settings.publicStageScores), "公招进展规则无效");
+    requireValue(object(settings.publicStageScores), uiText("公招进展规则无效"));
     for (const [track, scores] of Object.entries(settings.publicStageScores)) {
       requireValue(
         ["civil-service", "public-institution"].includes(track) &&
           object(scores),
-        "公招进展规则类型无效",
+        uiText("公招进展规则类型无效"),
       );
       for (const [stage, value] of Object.entries(scores))
         requireValue(
@@ -487,12 +488,12 @@ function validateSettings(settings) {
             Number.isFinite(value) &&
             value >= 0 &&
             value <= 100,
-          "公招进展规则分必须为 0—100",
+          uiText("公招进展规则分必须为 0—100"),
         );
     }
   }
   if (settings.stageScores !== undefined) {
-    requireValue(object(settings.stageScores), "招聘进展规则无效");
+    requireValue(object(settings.stageScores), uiText("招聘进展规则无效"));
     for (const [stage, value] of Object.entries(settings.stageScores))
       requireValue(
         STATUSES.includes(stage) &&
@@ -500,13 +501,13 @@ function validateSettings(settings) {
           Number.isFinite(value) &&
           value >= 0 &&
           value <= 100,
-        "招聘进展规则分必须为 0—100",
+        uiText("招聘进展规则分必须为 0—100"),
       );
   }
   if (settings.tagColorScores !== undefined) {
-    requireValue(object(settings.tagColorScores), "四色标签评分规则无效");
+    requireValue(object(settings.tagColorScores), uiText("四色标签评分规则无效"));
     for (const [color, points] of Object.entries(settings.tagColorScores))
-      requireValue(TAG_COLORS.includes(color) && typeof points === "number" && Number.isFinite(points) && points >= -100 && points <= 100, "标签颜色分值必须为 -100—100");
+      requireValue(TAG_COLORS.includes(color) && typeof points === "number" && Number.isFinite(points) && points >= -100 && points <= 100, uiText("标签颜色分值必须为 -100—100"));
   }
   for (const field of ["positiveFeedbackPoints", "negativeFeedbackPoints"])
     if (settings[field] !== undefined)
@@ -515,11 +516,11 @@ function validateSettings(settings) {
           Number.isFinite(settings[field]) &&
           settings[field] >= 0 &&
           settings[field] <= 100,
-        "反馈加减分必须为 0—100",
+        uiText("反馈加减分必须为 0—100"),
       );
   requireValue(
     settings.lastBackup === null || date(settings.lastBackup),
-    "备份日期无效",
+    uiText("备份日期无效"),
   );
 }
 /** Throws on malformed input. Additional referenceState permits a partial incremental backup. */
@@ -527,13 +528,13 @@ export function validateState(state, referenceState = null) {
   jsonSafe(state);
   requireValue(
     object(state) && state.schemaVersion === 1,
-    "不支持的 schemaVersion",
+    uiText("不支持的 schemaVersion"),
   );
   for (const name of OPTIONAL_COLLECTIONS)
     if (state[name] === undefined) state = { ...state, [name]: [] };
   for (const name of [...COLLECTIONS, "conflicts"])
-    requireValue(Array.isArray(state[name]), `${name} 必须是数组`);
-  requireValue(state.trash === undefined || Array.isArray(state.trash), "trash 必须是数组");
+    requireValue(Array.isArray(state[name]), uiText("{0} 必须是数组", name));
+  requireValue(state.trash === undefined || Array.isArray(state.trash), uiText("trash 必须是数组"));
   validateSettings(state.settings);
   const ids = Object.fromEntries(
     COLLECTIONS.map((name) => [
@@ -544,14 +545,14 @@ export function validateState(state, referenceState = null) {
     ]),
   );
   if (state.settings.trainingDraft !== undefined) {
-    requireValue(object(state.settings.trainingDraft), "训练草稿无效");
+    requireValue(object(state.settings.trainingDraft), uiText("训练草稿无效"));
     function validateDraftReferences(value) {
       if (!value || typeof value !== "object") return;
       for (const [field, child] of Object.entries(value)) {
         if (references[field] && child !== "" && child !== null)
-          requireValue(typeof child === "string" && ids[references[field]].has(child), `训练草稿.${field} 引用不存在`);
+          requireValue(typeof child === "string" && ids[references[field]].has(child), uiText("训练草稿.{0} 引用不存在", field));
         if (referenceArrays[field])
-          requireValue(Array.isArray(child) && child.every((id) => typeof id === "string" && ids[referenceArrays[field]].has(id)), `训练草稿.${field} 引用不存在`);
+          requireValue(Array.isArray(child) && child.every((id) => typeof id === "string" && ids[referenceArrays[field]].has(id)), uiText("训练草稿.{0} 引用不存在", field));
         if (child && typeof child === "object") validateDraftReferences(child);
       }
     }
@@ -574,7 +575,7 @@ export function validateState(state, referenceState = null) {
     for (const record of state[name]) {
       const path = `${name}[${record?.id || "?"}]`;
       validateEntity(record, path, name, organizations.get(record.companyId));
-      requireValue(!allIds.has(record.id), `${record.id} ID 重复`);
+      requireValue(!allIds.has(record.id), uiText("{0} ID 重复", record.id));
       allIds.add(record.id);
       for (const [field, target] of Object.entries(references))
         if (
@@ -585,7 +586,7 @@ export function validateState(state, referenceState = null) {
         )
           requireValue(
             typeof record[field] === "string" && ids[target].has(record[field]),
-            `${path}.${field} 引用不存在`,
+            uiText("{0}.{1} 引用不存在", path, field),
           );
       for (const [field, target] of Object.entries(referenceArrays))
         if (record[field] !== undefined)
@@ -594,30 +595,30 @@ export function validateState(state, referenceState = null) {
               record[field].every(
                 (id) => typeof id === "string" && ids[target].has(id),
               ),
-            `${path}.${field} 引用不存在`,
+            uiText("{0}.{1} 引用不存在", path, field),
           );
       if (name === "questions" && record.scope !== undefined)
         requireValue(
           ["common", "enterprise", "public"].includes(record.scope),
-          `${path} 题目适用场景无效`,
+          uiText("{0} 题目适用场景无效", path),
         );
       if (["questions", "scripts"].includes(name) && record.tags)
         requireValue(
           record.tags.every((t) => typeof t === "string"),
-          `${path} 标签必须是文本`,
+          uiText("{0} 标签必须是文本", path),
         );
       if (name === "interviews" && record.jobId && record.companyId) {
         const job = linkedJobs.get(record.jobId);
         requireValue(
           job?.companyId === record.companyId,
-          `${path} 岗位不属于所选单位`,
+          uiText("{0} 岗位不属于所选单位", path),
         );
       }
       if (name === "sessions" && record.jobId && record.companyId) {
         const job = linkedJobs.get(record.jobId);
         requireValue(
           job?.companyId === record.companyId,
-          `${path} 训练岗位不属于目标单位`,
+          uiText("{0} 训练岗位不属于目标单位", path),
         );
       }
       if (name === "attachments") {
@@ -625,35 +626,35 @@ export function validateState(state, referenceState = null) {
           typeof record.data === "string" &&
             typeof record.mime === "string" &&
             typeof record.name === "string",
-          `${path} 附件不完整`,
+          uiText("{0} 附件不完整", path),
         );
         requireValue(
           /^(?:data:[^,]*;base64,)?[A-Za-z0-9+/]*={0,2}$/.test(record.data),
-          `${path} 附件编码无效`,
+          uiText("{0} 附件编码无效", path),
         );
       }
       if (name === "interviews" && record.questions)
         for (const item of record.questions) {
           requireValue(
             object(item) && typeof item.text === "string",
-            `${path}.questions 问题必须是文本`,
+            uiText("{0}.questions 问题必须是文本", path),
           );
           for (const field of ["answer", "improved", "category"])
             if (item[field] !== undefined)
               requireValue(
                 typeof item[field] === "string",
-                `${path}.questions.${field} 必须是文本`,
+                uiText("{0}.questions.{1} 必须是文本", path, field),
               );
           if (item.questionId)
             requireValue(
               ids.questions.has(item.questionId),
-              `${path} 面试问题引用不存在`,
+              uiText("{0} 面试问题引用不存在", path),
             );
           if (item.attachmentIds)
             requireValue(
               Array.isArray(item.attachmentIds) &&
                 item.attachmentIds.every((id) => ids.attachments.has(id)),
-              `${path} 面试附件引用不存在`,
+              uiText("{0} 面试附件引用不存在", path),
             );
         }
     }
@@ -669,27 +670,27 @@ export function validateState(state, referenceState = null) {
         typeof entry.entityId === "string" &&
         date(entry.createdAt) &&
         object(entry.incoming),
-      "冲突记录无效",
+      uiText("冲突记录无效"),
     );
     if (entry.collection === "settings") validateSettings(entry.incoming);
     else
       validateEntity(
         entry.incoming,
-        "冲突快照",
+        uiText("冲突快照"),
         entry.collection,
         organizations.get(entry.incoming.companyId),
       );
     conflicts.add(entry.id);
   }
   if (state.v4Imports !== undefined) {
-    requireValue(Array.isArray(state.v4Imports), "V4 导入元数据必须是数组");
+    requireValue(Array.isArray(state.v4Imports), uiText("V4 导入元数据必须是数组"));
     for (const metadata of state.v4Imports) {
-      requireValue(object(metadata) && typeof metadata.version === "string" && /^4(?:\.\d+){0,2}$/.test(metadata.version) && object(metadata.tag_catalog) && object(metadata.tag_colors), "V4 导入元数据无效");
-      requireValue(Object.keys(metadata.tag_colors).length === 4 && TAG_COLORS.every((color) => object(metadata.tag_colors[color])), "V4 标签颜色必须是四种标准颜色");
+      requireValue(object(metadata) && typeof metadata.version === "string" && /^4(?:\.\d+){0,2}$/.test(metadata.version) && object(metadata.tag_catalog) && object(metadata.tag_colors), uiText("V4 导入元数据无效"));
+      requireValue(Object.keys(metadata.tag_colors).length === 4 && TAG_COLORS.every((color) => object(metadata.tag_colors[color])), uiText("V4 标签颜色必须是四种标准颜色"));
       for (const definition of Object.values(metadata.tag_colors))
-        requireValue(typeof definition.name === "string" && /^#[0-9a-f]{6}$/i.test(definition.hex), "V4 标签颜色定义无效");
+        requireValue(typeof definition.name === "string" && /^#[0-9a-f]{6}$/i.test(definition.hex), uiText("V4 标签颜色定义无效"));
       for (const [id, tag] of Object.entries(metadata.tag_catalog))
-        requireValue(object(tag) && tag.id === id && typeof tag.label === "string" && tag.label.trim() && TAG_COLORS.includes(tag.default_color), "V4 标准词表无效");
+        requireValue(object(tag) && tag.id === id && typeof tag.label === "string" && tag.label.trim() && TAG_COLORS.includes(tag.default_color), uiText("V4 标准词表无效"));
     }
   }
   const trashIds = new Set();
@@ -699,22 +700,22 @@ export function validateState(state, referenceState = null) {
         !trashIds.has(entry.id) && COLLECTIONS.includes(entry.collection) &&
         typeof entry.entityId === "string" && typeof entry.label === "string" &&
         date(entry.deletedAt) && object(entry.records) && object(entry.dependencies),
-      "垃圾箱记录无效或 ID 重复",
+      uiText("垃圾箱记录无效或 ID 重复"),
     );
     const snapshot = blankState();
     delete snapshot.trash;
     for (const name of COLLECTIONS) {
       const records = entry.records[name] === undefined && OPTIONAL_COLLECTIONS.includes(name) ? [] : entry.records[name];
       const dependencies = entry.dependencies[name] === undefined && OPTIONAL_COLLECTIONS.includes(name) ? [] : entry.dependencies[name];
-      requireValue(Array.isArray(records) && Array.isArray(dependencies), "垃圾箱记录包不完整");
+      requireValue(Array.isArray(records) && Array.isArray(dependencies), uiText("垃圾箱记录包不完整"));
       snapshot[name] = [...records, ...dependencies];
     }
-    requireValue(Array.isArray(entry.records[entry.collection]) && entry.records[entry.collection].some((record) => record.id === entry.entityId), "垃圾箱缺少原始记录");
+    requireValue(Array.isArray(entry.records[entry.collection]) && entry.records[entry.collection].some((record) => record.id === entry.entityId), uiText("垃圾箱缺少原始记录"));
     if (entry.trainingDraft !== undefined) {
-      requireValue(object(entry.trainingDraft), "垃圾箱训练草稿无效");
+      requireValue(object(entry.trainingDraft), uiText("垃圾箱训练草稿无效"));
       snapshot.settings.trainingDraft = entry.trainingDraft;
     }
-    requireValue(entry.conflicts === undefined || Array.isArray(entry.conflicts), "垃圾箱冲突版本必须是数组");
+    requireValue(entry.conflicts === undefined || Array.isArray(entry.conflicts), uiText("垃圾箱冲突版本必须是数组"));
     snapshot.conflicts = entry.conflicts || [];
     validateState(snapshot);
     const snapshotIds = Object.fromEntries(COLLECTIONS.map((name) => [name, new Set(snapshot[name].map((record) => record.id))]));
@@ -722,9 +723,9 @@ export function validateState(state, referenceState = null) {
       if (!value || typeof value !== "object") return;
       for (const [field, child] of Object.entries(value)) {
         if (references[field] && child !== "" && child !== null && !isWeakScheduleReference(collection, field))
-          requireValue(typeof child === "string" && snapshotIds[references[field]].has(child), `垃圾箱冲突版本.${field} 引用不存在`);
+          requireValue(typeof child === "string" && snapshotIds[references[field]].has(child), uiText("垃圾箱冲突版本.{0} 引用不存在", field));
         if (referenceArrays[field])
-          requireValue(Array.isArray(child) && child.every((id) => typeof id === "string" && snapshotIds[referenceArrays[field]].has(id)), `垃圾箱冲突版本.${field} 引用不存在`);
+          requireValue(Array.isArray(child) && child.every((id) => typeof id === "string" && snapshotIds[referenceArrays[field]].has(id)), uiText("垃圾箱冲突版本.{0} 引用不存在", field));
         if (child && typeof child === "object") validateConflictReferences(child, collection);
       }
     }
@@ -862,7 +863,7 @@ export function scoreCompany(
     const value = Math.max(0, Math.min(10, Number(ratings[d.id]) || 0));
     if (totalWeight) personal += (value * 10 * d.weight) / totalWeight;
     reasons.push(
-      `${d.name}：${value}/10，权重 ${d.weight}；${ratings[d.id] === undefined ? "尚未评分，暂按 0 分" : "个人评价"}`,
+      uiText("{0}：{1}/10，权重 {2}；{3}", dimensionLabel(d), value, d.weight, ratings[d.id] === undefined ? uiText("尚未评分，暂按 0 分") : uiText("个人评价")),
     );
   }
   const tags = company.tags || [];
@@ -873,10 +874,10 @@ export function scoreCompany(
   const veto = tags.some((t) => t.color === "red" && t.veto);
   if (tags.length)
     reasons.push(
-      `四色标签合计 ${adjustment >= 0 ? "+" : ""}${adjustment} 分；绿色利好，红色和黄色风险，蓝色参考，可在设置中调整`,
+      uiText("四色标签合计 {0}{1} 分；绿色利好，红色和黄色风险，蓝色参考，可在设置中调整", adjustment >= 0 ? "+" : "", adjustment),
     );
   if (veto)
-    reasons.push("命中一票否决条件，保留原评分供比较，不建议进入最终选择");
+    reasons.push(uiText("命中一票否决条件，保留原评分供比较，不建议进入最终选择"));
   let interest = 0;
   if (publicAssessment) {
     const publicJobs = related.filter((job) => isPublicJob(job, company));
@@ -888,10 +889,10 @@ export function scoreCompany(
     }
     interest = Math.max(0, Math.min(100, best?.score || 0));
     reasons.push(
-      `招录流程进展：${best?.job.status || "尚无招录进展"} ${interest} 分（可编辑的本地流程规则，不代表成绩、排名或真实录用概率）`,
+      uiText("招录流程进展：{0} {1} 分（可编辑的本地流程规则，不代表成绩、排名或真实录用概率）", best?.job.status || uiText("尚无招录进展"), interest),
     );
     reasons.push(
-      "优势、不足与反馈文字不参与公招流程加减分；各笔试、面试成绩仅保留原始记录，不自动推断录用结果",
+      uiText("优势、不足与反馈文字不参与公招流程加减分；各笔试、面试成绩仅保留原始记录，不自动推断录用结果"),
     );
   } else {
     const stageScores = {
@@ -909,23 +910,23 @@ export function scoreCompany(
     );
     interest = best ? stageScores[best.status] || 0 : 0;
     reasons.push(
-      `企业意向基准：${best?.status || "尚无招聘进展"} ${interest} 分（规则分，不是真实录用概率）`,
+      uiText("企业意向基准：{0} {1} 分（规则分，不是真实录用概率）", uiText(best?.status) || uiText("尚无招聘进展"), interest),
     );
     // Preserve existing enterprise rubric; public assessment never takes this branch.
     if (company.strengths?.trim()) {
       interest += positivePoints;
       reasons.push(
-        `已记录招聘方认可的优势：+${positivePoints} 分；请核对原始记录`,
+        uiText("已记录招聘方认可的优势：+{0} 分；请核对原始记录", positivePoints),
       );
     }
     if (company.weaknesses?.trim()) {
       interest -= negativePoints;
       reasons.push(
-        `已记录招聘方指出的不足：−${negativePoints} 分；请核对原始记录`,
+        uiText("已记录招聘方指出的不足：−{0} 分；请核对原始记录", negativePoints),
       );
     }
     if (company.feedback?.trim())
-      reasons.push("已记录招聘反馈，文字内容不进行自动情感推断");
+      reasons.push(uiText("已记录招聘反馈，文字内容不进行自动情感推断"));
     interest = Math.max(0, Math.min(100, interest));
   }
   const monthlyEstimate = (job) => {
@@ -945,7 +946,7 @@ export function scoreCompany(
       : null;
   if (salaryJob)
     reasons.push(
-      `${salaryJob.salaryMin > 0 && salaryJob.salaryMax >= salaryJob.salaryMin ? "估算年包时以月薪区间上下限中点" : "年包以记录的月薪"} × ${salaryJob.months || 12} 薪；时薪按年包 ÷（每周工时 × 52），未扣税费与通勤`,
+      uiText("{0} × {1} 薪；时薪按年包 ÷（每周工时 × 52），未扣税费与通勤", salaryJob.salaryMin > 0 && salaryJob.salaryMax >= salaryJob.salaryMin ? uiText("估算年包时以月薪区间上下限中点") : uiText("年包以记录的月薪"), salaryJob.months || 12),
     );
   return {
     personal,

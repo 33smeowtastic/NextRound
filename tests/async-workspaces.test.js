@@ -1,3 +1,4 @@
+import { uiText, inEnglish } from "../language.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
@@ -52,7 +53,7 @@ function fixture() {
     sessions: [],
     attachments: [],
   };
-  const c = {
+  const c = { uiText, inEnglish,
     state,
     activeWorkspace: "formal",
     workspaceBusy: false,

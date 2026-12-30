@@ -1,3 +1,4 @@
+import { uiText, inEnglish } from "../language.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ const extract=(name)=>{
 const escapeSource=source.slice(source.indexOf('const esc ='),source.indexOf('\nconst navs ='));
 const esc=vm.runInNewContext(escapeSource+';esc');
 const payload='record,\"><img src=x onerror=globalThis.__nrSecurity=1>';
-const context={esc,fmtDate:()=>'',fmtSeconds:()=>'',badge:()=>'',btn:()=>'',icon:()=>''};
+const context={ uiText, inEnglish,esc,fmtDate:()=>'',fmtSeconds:()=>'',badge:()=>'',btn:()=>'',icon:()=>''};
 const renderer=(name,extra={})=>vm.runInNewContext(extract(name)+';'+name,{...context,...extra});
 
 test('valid backup preserves adversarial string IDs and relationships without destructive rewriting',async()=>{

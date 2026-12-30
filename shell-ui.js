@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 // Brothforge source lockup copied verbatim; CSS is linked separately for this unbundled app.
 
 // One geometric mark for every lockup: 12 vertices, 30 edges, no lighting effects.
@@ -19,9 +20,9 @@ export function brandMarkup(variant = 'a') {
   const words = selected === 'a'
     ? `<span class="bf-brand__words"><span class="bf-brand__en">${brandWordmarkMarkup}<span class="bf-brand__en-text">BROTHFORGE</span></span><span class="bf-brand__zh">${[...'骨汤造物所'].map(character => `<span>${character}</span>`).join('')}</span></span>`
     : selected === 'c'
-    ? '<span class="bf-brand__words"><span class="bf-brand__zh"><span>骨汤</span><span>造物所</span></span><span class="bf-brand__en">BROTHFORGE</span></span>'
-    : `<span class="bf-brand__words"><span class="bf-brand__zh">骨汤造物所</span><span class="bf-brand__en">BROTHFORGE</span></span>`;
-  return `<span class="bf-brand bf-brand--${selected}" data-brand-variant="${selected}" role="img" aria-label="骨汤造物所 BROTHFORGE">${brandIconMarkup}${words}</span>`;
+    ? `<span class="bf-brand__words"><span class="bf-brand__zh"><span>${"骨汤"}</span><span>${"造物所"}</span></span><span class="bf-brand__en">BROTHFORGE</span></span>`
+    : `<span class="bf-brand__words"><span class="bf-brand__zh">${"骨汤造物所"}</span><span class="bf-brand__en">BROTHFORGE</span></span>`;
+  return `<span class="bf-brand bf-brand--${selected}" data-brand-variant="${selected}" role="img" aria-label="${uiText("骨汤造物所 BROTHFORGE")}">${brandIconMarkup}${words}</span>`;
 }
 
 export function applyBrand(root = document, variant = 'a') {
@@ -34,5 +35,5 @@ export function shellBrandMarkup({ expanded = false, mobile = false } = {}) {
   const navigationState = mobile
     ? ` aria-expanded="${expanded}" aria-controls="sidebar-nav"${expandFirst ? ' data-action="expand-brand-nav"' : ''}`
     : '';
-  return `<a class="shell-brand" href="https://www.brothforge.com/#relic" target="_top" aria-label="${expandFirst ? '展开导航' : '骨汤造物所首页'}"${navigationState}>${brandMarkup('a')}</a>`;
+  return `<a class="shell-brand" href="https://www.brothforge.com/${globalThis.document?.documentElement?.lang==="en"?"en/":""}#relic" target="_top" aria-label="${expandFirst ? uiText("展开导航") : uiText("骨汤造物所首页")}"${navigationState}>${brandMarkup('a')}</a>`;
 }
