@@ -42,18 +42,18 @@ try {
     if (++delayedRequests === 2) markRequested();
     await gate; await route.continue();
   });
-  await page.locator("[data-corner-sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   await requested;
-  check(await page.locator("[data-corner-sound]").getAttribute("aria-pressed") === "true", "Sound intent is visible immediately while both real audio requests are pending");
-  await page.locator("[data-corner-sound]").click();
-  check(await page.locator("[data-corner-sound]").getAttribute("aria-pressed") === "false", "A second click cancels playback during download instead of being ignored");
-  await page.locator("[data-corner-sound]").click();
-  await page.locator("[data-corner-sound]").click();
+  check(await page.locator("[data-bfv=sound]").getAttribute("aria-pressed") === "true", "Sound intent is visible immediately while both real audio requests are pending");
+  await page.locator("[data-bfv=sound]").click();
+  check(await page.locator("[data-bfv=sound]").getAttribute("aria-pressed") === "false", "A second click cancels playback during download instead of being ignored");
+  await page.locator("[data-bfv=sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   releaseRequests();
   await page.waitForFunction(() => { const c = window.__bgmContexts[0]; return c?.__decoded.length === 2 && c.state === "suspended"; });
   check(await page.evaluate(() => window.__bgmContexts[0].__sources.length === 0), "Repeated on/off clicks during loading never cause a late audible start after cancellation");
   await page.unroute("**/assets/audio/hermetic-geometry-*.mp3");
-  await page.locator("[data-corner-sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   await page.waitForFunction(() => { const c = window.__bgmContexts[0]; return c?.__sources.length === 2 && c.currentTime > c.__sources[0].__starts[0][0] + 0.1; });
   check(delayedRequests === 2 && await page.evaluate(() => window.__bgmContexts.length === 1), "Playback resumes from the already decoded pair with no duplicate fetch or context");
   const initial = await state();
@@ -84,7 +84,7 @@ try {
   const paused = await state();
   await page.waitForTimeout(150);
   const pausedLater = await state();
-  check(paused.time === pausedLater.time && await page.locator("[data-corner-sound]").getAttribute("aria-pressed") === "true", "Recording suspension freezes the shared clock while preserving the enabled sound intent");
+  check(paused.time === pausedLater.time && await page.locator("[data-bfv=sound]").getAttribute("aria-pressed") === "true", "Recording suspension freezes the shared clock while preserving the enabled sound intent");
   await page.evaluate(async () => (await import("./corner-ui.js")).setRecordingActive(false));
   await page.waitForFunction(() => window.__bgmContexts[0].state === "running");
   await page.evaluate(async () => {
@@ -96,12 +96,12 @@ try {
   await page.evaluate(() => window.__foregroundTestAudio.pause());
   await page.waitForFunction(() => window.__bgmContexts[0].state === "running");
   await page.evaluate(() => window.__foregroundTestAudio.remove());
-  await page.locator("[data-corner-sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   await page.waitForFunction(() => window.__bgmContexts[0].state === "suspended");
-  await page.locator("[data-corner-sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   await page.waitForFunction(() => window.__bgmContexts[0].state === "running");
   check((await state()).stems.every((s) => s.start.length === 1) && await page.evaluate(() => window.__bgmContexts.length === 1), "Sound off/on and foreground pause/resume reuse one context and never restart either stem");
-  await page.locator("[data-corner-sound]").click();
+  await page.locator("[data-bfv=sound]").click();
   const rendered = await page.evaluate(async () => {
     const { PairedBgm } = await import("./paired-bgm.js");
     const offline = new OfflineAudioContext(2, 48000 * 0.8, 48000);

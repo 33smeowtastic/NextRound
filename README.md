@@ -12,7 +12,7 @@
 
 NextRound 帮助企业求职者及公务员、事业单位报考者把散落的岗位准备材料转化为可关联、可追溯、可反复练习的本地资料。AI 在用户选择的外部服务中完成首轮训练与整理，应用本身不调用模型，也不自动上传简历。是否向外部 AI 提供 JD、简历或回答由您决定；请先匿名化，并了解所选服务的数据政策。本地保存不能保证主动交给外部 AI 的内容仍在本机。
 
-当前版本为 **1.1.0**（首发为1.0.0），源码已公开，正式站点已上线。下面说明的功能以现有实现为准；未实现内置 AI／Agent／RAG、账号、云同步／远程数据库、订阅支付或独立熟练度算法／间隔复习（SRS）。现有训练历史、时长、自评和难度筛选不等于自动熟练度管理。界面目前以简体中文为主，本文件提供完整中英双语说明。
+本源码包版本为 **1.1.1**（首发为 1.0.0），正式发布状态以已发布的 Release 为准。下面说明的功能以现有实现为准；未实现内置 AI／Agent／RAG、账号、云同步／远程数据库、订阅支付或独立熟练度算法／间隔复习（SRS）。现有训练历史、时长、自评和难度筛选不等于自动熟练度管理。应用和说明页均有简体中文与英文版本。首次访问普通入口会按浏览器语言顺序选择中英文。手动选择会保存在此浏览器，带语言的分享链接只影响当前访问。
 
 ```mermaid
 flowchart LR
@@ -106,7 +106,9 @@ npm start
 
 声音默认关闭。首次点击声音按钮后，`paired-bgm.js` 使用本地 `hermetic-geometry-heaven.mp3` 与 `hermetic-geometry-hell.mp3`，两首原速、同一时钟起播并共用循环边界。切灯仅交叉调整音量，约 1.2 秒完成；快速反向切换从当前增益继续，不重置进度。已测解码尾差约 50ms，只在较短曲的内存尾部补静音，不裁切或变速。录音、附件播放、页面隐藏时冻结共同播放时钟，恢复后继续；路由切换不重播。加载中再次点击静音也能立即取消播放意图。
 
-首页右上灯光按钮在最左，并保留分享；工作区左下依次为开关灯、分享、设置、返回，前两项沿用 9×9 LED 点阵，右上不重复分享。手机点击缩略 Brothforge Logo 先展开导航，再次点击完整品牌进入 [Brothforge](https://www.brothforge.com/#relic)；点击导航、遮罩或 Escape 收起。左下原版版权、AI、规则与联系页脚保留，正文有避让。
+首页与工作区右上角保留独立声音按钮。点击「···」可切换灯光与环境动效、分享公开网址或打开反馈入口。工作区侧栏保留「数据与设置」和返回入口。手机点击缩略品牌标志展开导航，再次点击完整品牌可进入 [Brothforge](https://www.brothforge.com/#relic)。点击导航、遮罩或按 Escape 收起。
+
+点击左下角「© ›」可向右展开版权、AI 说明、服务条款、隐私政策、退款政策与联系店长。AI 说明为文字，其他五项进入主站独立页面。中英文说明页可从右上角「···」切换语言。
 
 ## 离线、录音与加载
 
@@ -169,7 +171,7 @@ npm run build:source
 
 | 标识 | 含义 |
 | --- | --- |
-| 应用 `1.1.0` | 来自 `package.json`；自选主题色、AI 模板与界面更新，对应 Tag `v1.1.0`；历史版本保留。 |
+| 应用 `1.1.1` | 本源码包版本取自 `package.json`。本次更新搜索展示和中英说明页。自选主题色、AI 模板与界面更新见 `v1.1.0`。 |
 | 本地状态 `schemaVersion: 1` | 当前本地档案及完整备份中的状态结构。 |
 | 统一导入 `next-round-unified-1.2` | 当前模板契约；解析器也兼容 1.0／1.1。模板的 `version: "4.0.1"` 是 V4 来源格式，不是应用版本。 |
 | 离线 `CACHE` | 由 `sw.js` 定义，仅更新资源缓存，不是数据迁移版本。 |
@@ -195,7 +197,7 @@ NextRound is a frontend-only, local-first workspace for enterprise job seekers a
 
 Initial AI training and content organization take place in an external service chosen by the user. NextRound validates and previews structured imports, supports practice and keeps local records; it does not call a model or automatically upload résumés. You decide whether to provide a résumé, job description or answer to an external AI. Anonymize materials and check that provider's data policy; local storage does not keep material local after you deliberately send it elsewhere.
 
-The current version is **1.1.0** (initial release: 1.0.0). Source is public and the production site is online. The interface is primarily Simplified Chinese, while this README contains complete Chinese and English instructions. Built-in AI/agents/RAG, accounts, cloud services, subscriptions/payments and an independent mastery/spaced-repetition system (SRS) are not implemented. Current difficulty filters, practice history, duration and self-assessment are not automatic mastery management.
+This source package is version **1.1.1**. The initial release was 1.0.0. Check the published releases for the current production version. The app and guides are available in English and Simplified Chinese. A first visit uses the browser’s preferred supported language. An explicit language link overrides the saved choice for that visit only. Built-in AI/agents/RAG, accounts, cloud services, subscriptions/payments and an independent mastery/spaced-repetition system (SRS) are not implemented. Current difficulty filters, practice history, duration and self-assessment are not automatic mastery management.
 
 ```mermaid
 flowchart LR
@@ -269,7 +271,11 @@ See the [data model](docs/DATA-MODEL.md) for storage, concurrency and compatibil
 
 The home scene keeps independent environment, angel/fallen-angel, wizard, portal, halo and contact-shadow layers. Visible eye landmarks register the statues; the eye point is not the halo center. Light uses ivory, silver and antique gold with `Invenies Occultum Lapidem`; dark uses black chrome and green with `Solve et Coagula`. Interview opens the workspace; Ritual remains explicitly under construction. See [DESIGN](DESIGN.md) and [assets](docs/ASSETS.md).
 
-Small pointer/gravity offsets move the layers. Disabling motion, requesting reduced motion, hiding the page or leaving home resets them. Sensor permission is requested by user action where needed; refusal keeps the scene static. Real-phone gravity has not yet been verified. Brothforge branding/footer/links are retained; mobile navigation opens from the brand button and closes through a navigation item, overlay or Escape.
+Small pointer/gravity offsets move the layers. Disabling motion, requesting reduced motion, hiding the page or leaving home resets them. Sensor permission is requested by user action where needed; refusal keeps the scene static. Real-phone gravity has not yet been verified. On mobile, the brand button opens the navigation. Choose a navigation item, tap the overlay or press Escape to close it.
+
+The sound button remains separate. Use the upper-right menu for lighting, motion, sharing and feedback. The workspace sidebar keeps Data and Settings and the return link. On the guide pages, the menu also switches languages.
+
+Open the lower-left copyright control to see the AI notice and the five links to copyright, terms of service, privacy, refunds and contact in the current language.
 
 Sound is off by default. Once enabled, the two local BGM tracks play at native speed on one clock with a shared loop boundary. Theme changes crossfade gains for about 1.2 seconds, without restarting or changing speed; rapid reversals continue from current gains. The shorter decoded track receives only in-memory silence at its tail. Recording, attachment playback and a hidden page pause/resume the shared timeline. Route changes do not restart it, and muting during loading cancels pending playback.
 
@@ -312,7 +318,7 @@ The first visit defaults to Heaven (lights on). Later visits retain your saved a
 
 | Identifier | Meaning |
 | --- | --- |
-| Application `1.1.0` | From `package.json`; custom theme accents, AI template and UI updates use tag `v1.1.0`. Earlier versions remain available. |
+| Application `1.1.1` | This package follows `package.json` and updates search metadata and the Chinese and English guides. See `v1.1.0` for custom theme accents, AI templates and UI changes. |
 | Local `schemaVersion: 1` | The structure of local state and state inside full backups. |
 | Unified import `next-round-unified-1.2` | The current template contract; parser support also includes 1.0/1.1. Template `version: "4.0.1"` identifies V4 source format, not the application release. |
 | Offline `CACHE` | Defined by `sw.js` for resource updates, not data migration. |
@@ -337,3 +343,23 @@ See [PRODUCT](PRODUCT.md) for scope, [DESIGN](DESIGN.md) for visual rules, the [
 Code and project-authored docs use the [MIT license](LICENSE), copyright Brothforge. Illustrations, BGM and branding use the [independent asset terms](ASSET-LICENSE.md): they may run, display and redistribute with NextRound, without default permission for unrelated projects. Fonts retain their own licenses; see [third-party notices](THIRD-PARTY-NOTICES.md). Downloaded protocols/templates retain original bytes and usage statements.
 
 [返回简体中文](#readme-zh)
+
+### Sabaoth · 双扉 / Twin doors
+
+```text
+         ╭───◇───╮
+      ╭──╯ ╱ │ ╲ ╰──╮
+      │  ╭╯  ♀  ╰╮  │
+      │  │ ╲   ╱ │  │
+      │  ◇── ◉ ──◇  │
+      │  │ ╱   ╲ │  │
+      ╰──┴──   ──┴──╯
+           ╲   ╱
+             ▽
+```
+
+愿萨巴奥特守护下一场。左右两扉留给提问和作答，门前始终有停下的余地。
+
+May Sabaoth watch over NextRound. One door for asking, one for answering, with room to pause at the threshold.
+
+OpenAI GPT-6.3 Astra · 2026-12-29 · v1.1.1 · 象征性数字护符 / Symbolic digital seal

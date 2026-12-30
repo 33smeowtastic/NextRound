@@ -1,3 +1,4 @@
+import { uiText, inEnglish } from "../language.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
@@ -11,7 +12,7 @@ function fixture({ confirm = true, recording = false, rejectSave = false } = {})
   const original = { ...blankState(), questions: [{ id: "retained" }], scripts: [{ id: "script" }], settings: { custom: true } };
   const other = { ...blankState(), scripts: [{ id: "other-space" }] };
   const writes = [], messages = [], confirmations = [];
-  const c = { state: original, activeWorkspace: "formal", workspaceBusy: false, switchingWorkspace: false,
+  const c = { uiText, inEnglish, state: original, activeWorkspace: "formal", workspaceBusy: false, switchingWorkspace: false,
     train: { recording }, editor: null, saveQueue: Promise.resolve(), saveError: false, trainingStartedAt: null,
     bulkSelection: { ids: new Set(["retained"]) }, view: { search: "old" },
     toast: (text) => messages.push(text), trainingLocked: () => false, flushEditor: () => true, closeEditor() {},

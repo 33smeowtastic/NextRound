@@ -16,7 +16,8 @@ export async function runtimeFiles() {
   const files = new Set(["404.html", "sw.js", "LICENSE", "ASSET-LICENSE.md", "THIRD-PARTY-NOTICES.md", ...SEO_PUBLIC_FILES]);
   for (const [, entry] of list[1].matchAll(/^\s*"([^"\n]+)"\s*,?\s*$/gm)) {
     if (entry === "./") continue;
-    const relative = entry.replace(/^\.\//, "").split("?")[0];
+    const requestPath = entry.replace(/^\.\//, "").split("?")[0];
+    const relative = requestPath.endsWith("/") ? requestPath + "index.html" : requestPath;
     if (relative.includes("\\") || relative.split("/").some(part => !part || part.startsWith(".")) || path.isAbsolute(relative)) throw new Error("Invalid public path");
     files.add(relative);
   }

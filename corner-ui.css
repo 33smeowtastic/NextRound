@@ -225,3 +225,37 @@
 .shell .site-legal { color:#b2a793; background:linear-gradient(180deg,#141413f2,#141413 40%); border-color:#3c3932; }
 .shell .site-legal a:hover { color:#eed4aa; }
 .shell .site-controls .gift-tip,.shell .site-legal .legal-tip { background:#302c23; color:#f1e1c7; }
+
+/* The native controls remain available if the visitor menu cannot load. */
+.site-controls .visitor-host:empty,
+.site-controls.has-visitor > :not(.visitor-host),
+.shell:has(.site-controls.has-visitor) .sidebar .side-utilities .nav-utility {
+  display: none !important;
+}
+.site-controls.has-visitor { gap: 0; }
+.site-controls.has-visitor .bfv-bar { color: var(--bfv-ink); }
+
+
+/* Keep the disclosure next to the sidebar without reserving a full-width bar. */
+.shell .site-legal[data-bfv-footer] {
+  left: calc(var(--shell-sidebar-width, 220px) + max(8px, env(safe-area-inset-left)));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  right: auto;
+  width: max-content;
+  height: 44px;
+  padding: 0;
+}
+@media (max-width: 380px) {
+  .shell .site-legal[data-bfv-expanded="true"] { margin-inline-start: -5px; }
+}
+@media screen {
+  .shell .site-legal[data-bfv-expanded]::before {
+    content: "";
+    position: fixed;
+    inset: auto 0 0 var(--shell-sidebar-width,220px);
+    height: calc(65px + env(safe-area-inset-bottom,0px));
+    background: linear-gradient(transparent, var(--paper) 35%);
+    z-index: -1;
+    pointer-events: none;
+  }
+}

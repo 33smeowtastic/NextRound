@@ -36,3 +36,20 @@ test('feedback gift shows one custom tooltip while retaining its accessible name
   assert.match(gift, /<span class="gift-tip" aria-hidden="true">填写反馈赢「月度共创礼」<\/span>/);
   assert.doesNotMatch(gift, /\btitle=/);
 });
+
+test("the app has one visitor host, five public destinations and a plain AI notice", () => {
+  for (const opts of [{ includeTheme:true },{ includeShare:false }]) {
+    const html = cornerMarkup(opts);
+    assert.equal(html.split('class="visitor-host"').length, 2);
+    const footer = html.split('<footer')[1];
+    assert.deepEqual([...footer.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
+      ['copyright','terms','privacy','refund','contact'].map(p=>'https://www.brothforge.com/'+p));
+    assert.match(footer, /<span class="legal-item" role="note"[^>]+>.*含 AI 生成/);
+    assert.match(footer, /© Brothforge/);
+    assert.match(footer, /data-bfv-footer/);
+    for (const label of ['服务条款','条款','隐私政策','隐私','退款政策','退款']) {
+      assert.ok(footer.includes('>' + label + '<'));
+    }
+    assert.doesNotMatch(footer, /© 20|\/faq\//);
+  }
+});

@@ -1,3 +1,4 @@
+import { uiText } from "./language.js";
 import { COLLECTIONS, validateState, normalizeState, isWeakScheduleReference } from "./core.js";
 
 export const WORKSPACES = Object.freeze({
@@ -39,7 +40,7 @@ export function stripLegacyDemoConflicts(state) {
 export function workspaceName(options = {}) {
   const name = options?.workspace ?? "formal";
   if (!Object.hasOwn(WORKSPACES, name))
-    throw new Error("未知的档案空间，请选择正式档案或演示空间。");
+    throw new Error(uiText("未知的档案空间，请选择正式档案或演示空间。"));
   return name;
 }
 export function hasLegacyDemo(state) {
@@ -159,7 +160,7 @@ export function prepareFormalBackup(state) {
     if (entry.trainingDraft) references(entry.trainingDraft, { collection: "settings", id: entry.id, location: "trash:" + entry.id + ":trainingDraft" }, "", true);
     return true;
   });
-  if (dependencies.length) throw Object.assign(new Error("正式备份未生成：个人记录或可恢复历史仍关联旧演示条目，请先将这些关联改为自己的真实条目，再重新导出。当前档案及已有备份未改变。"), { code: "FORMAL_BACKUP_DEMO_DEPENDENCY", dependencies });
+  if (dependencies.length) throw Object.assign(new Error(uiText("正式备份未生成：个人记录或可恢复历史仍关联旧演示条目，请先将这些关联改为自己的真实条目，再重新导出。当前档案及已有备份未改变。")), { code: "FORMAL_BACKUP_DEMO_DEPENDENCY", dependencies });
   validateState(next);
   return { state: next, report: { removed } };
 }
@@ -168,7 +169,7 @@ export function backupWorkspace(payload, incoming) {
   if (payload?.workspace !== undefined) {
     if (!Object.hasOwn(WORKSPACES, payload.workspace))
       throw new Error(
-        "此文件属于已停用的历史混合恢复包或未知空间，不能导入当前档案。",
+        uiText("此文件属于已停用的历史混合恢复包或未知空间，不能导入当前档案。"),
       );
     // Legacy demo flags always win over a misleading envelope.
     return incoming?.settings?.demo === true ? "demo" : payload.workspace;

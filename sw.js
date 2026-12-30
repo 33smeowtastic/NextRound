@@ -1,7 +1,19 @@
-const CACHE = "nextround-shell-v1.1.0-release-20261028";
+const CACHE = "nextround-shell-v1.1.1-languages30-20261229";
 const FILES = [
   "./",
   "./index.html",
+  "./language-route.js",
+  "./language.js",
+  "./manifest.en.webmanifest",
+  "./en/app/",
+  "./en/app/index.html",
+  "./about/",
+  "./en/",
+  "./examples/interview-prep.md",
+  "./examples/interview-prep.json",
+  "./examples/interview-prep.en.md",
+  "./examples/interview-prep.en.json",
+  "./seo.css",
   "./startup.js",
   "./startup.css",
   "./style.css?v=grain-4",
@@ -67,6 +79,10 @@ const FILES = [
   "./assets/sora-variable.ttf",
   "./assets/display-sc.ttf",
   "./corner-ui.js",
+  "./site-legal.js",
+  "./bf-visitor.css",
+  "./bf-visitor.js",
+  "./guide-controls.js",
   "./paired-bgm.js",
   "./portal-motion.js?v=guide-polish-20261025",
   "./corner-ui.css?v=guide-polish-20261025",
@@ -114,12 +130,12 @@ self.addEventListener("fetch", (e) => {
       .then(async (res) => {
         if (res.ok) {
           const cache = await caches.open(CACHE);
-          await cache.put(e.request, res.clone());
+          if (!url.search || !e.request.mode || e.request.mode !== "navigate") await cache.put(e.request, res.clone());
         }
         return res;
       })
       .catch(() =>
-        caches.match(e.request).then((hit) => hit || Response.error()),
+        caches.match(e.request, { ignoreSearch: e.request.mode === "navigate" }).then((hit) => hit || Response.error()),
       ),
   );
 });

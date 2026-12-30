@@ -21,17 +21,22 @@ const mime = {
   ".woff2": "font/woff2",
   ".ttf": "font/ttf",
 };
+async function notFound(res) {
+  const html = await readFile(path.join(root,"404.html"));
+  res.writeHead(404, { "Content-Type":"text/html; charset=utf-8", "X-Robots-Tag":"noindex, follow", "Cache-Control":"no-cache" });
+  res.end(html);
+}
 http
   .createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(
         new URL(req.url, "http://localhost").pathname,
       );
-      if (["/about", "/en"].includes(pathname)) {
-        res.writeHead(301, { Location: pathname + "/" }); res.end(); return;
+      if (["/about", "/en", "/en/app"].includes(pathname)) {
+        res.writeHead(301, { Location: pathname + "/" + new URL(req.url, "http://localhost").search }); res.end(); return;
       }
-      const relative = pathname === "/" ? "index.html" : ["/about/", "/en/"].includes(pathname) ? pathname.slice(1) + "index.html" : pathname.slice(1);
-      const publicDocument = ["about/index.html", "en/index.html", "examples/interview-prep.json", "examples/interview-prep.md", "LICENSE", "ASSET-LICENSE.md", "THIRD-PARTY-NOTICES.md"].includes(relative);
+      const relative = pathname === "/" ? "index.html" : ["/about/", "/en/", "/en/app/"].includes(pathname) ? pathname.slice(1) + "index.html" : pathname.slice(1);
+      const publicDocument = ["en/app/index.html", "about/index.html", "en/index.html", "examples/interview-prep.json", "examples/interview-prep.md", "examples/interview-prep.en.json", "examples/interview-prep.en.md", "LICENSE", "ASSET-LICENSE.md", "THIRD-PARTY-NOTICES.md"].includes(relative);
       const file = path.resolve(root, relative);
       if (
         !file.startsWith(root + path.sep) ||
@@ -39,6 +44,9 @@ http
         !publicDocument && ![
           "index.html",
           "404.html",
+          "language-route.js",
+          "language.js",
+          "manifest.en.webmanifest",
           "startup.js",
           "startup.css",
           "style.css",
@@ -54,6 +62,10 @@ http
           "app.js",
           "icons.js",
           "corner-ui.js",
+          "site-legal.js",
+          "bf-visitor.js",
+          "bf-visitor.css",
+          "guide-controls.js",
           "paired-bgm.js",
           "portal-motion.js",
           "corner-ui.css",
@@ -86,9 +98,7 @@ http
           "assets",
         ].includes(relative.split("/")[0])
       ) {
-        res.writeHead(404);
-        res.end("Not found");
-        return;
+        return notFound(res);
       }
       await stat(file);
       res.writeHead(200, {
@@ -98,8 +108,7 @@ http
       });
       res.end(await readFile(file));
     } catch {
-      res.writeHead(404);
-      res.end("Not found");
+      return notFound(res);
     }
   })
   .listen(port, "127.0.0.1", () =>

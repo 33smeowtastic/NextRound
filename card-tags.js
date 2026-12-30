@@ -1,18 +1,19 @@
+import { uiText } from "./language.js";
 /** Source-card tag discovery, stable display ordering and filtering. No state mutation. */
 function requireValue(condition, message) {
-  if (!condition) throw new Error(`卡片标签操作失败：${message}`);
+  if (!condition) throw new Error(uiText("卡片标签操作失败：{0}", message));
 }
 function checkedOrder(order) {
-  requireValue(Array.isArray(order), "标签顺序必须是文本数组");
+  requireValue(Array.isArray(order), uiText("标签顺序必须是文本数组"));
   const normalized = order.map((tag) => {
-    requireValue(typeof tag === "string" && tag.trim(), "标签顺序不能包含空标签或非文本");
+    requireValue(typeof tag === "string" && tag.trim(), uiText("标签顺序不能包含空标签或非文本"));
     return tag.trim();
   });
-  requireValue(new Set(normalized).size === normalized.length, "标签顺序不能重复");
+  requireValue(new Set(normalized).size === normalized.length, uiText("标签顺序不能重复"));
   return normalized;
 }
 function checkedCards(cards) {
-  requireValue(Array.isArray(cards), "素材卡必须是数组");
+  requireValue(Array.isArray(cards), uiText("素材卡必须是数组"));
   return cards;
 }
 export function cardTags(card) {
@@ -33,7 +34,7 @@ export function sortContentCards(cards, tagOrder = []) {
     .map(({ card }) => card);
 }
 export function filterContentCards(cards, selectedTag = null, tagOrder = []) {
-  requireValue(selectedTag === null || typeof selectedTag === "string", "筛选标签必须是文本");
+  requireValue(selectedTag === null || typeof selectedTag === "string", uiText("筛选标签必须是文本"));
   const selected = selectedTag?.trim() || "";
   // Rank before filtering so newly seen tags keep the same priority as in the complete library.
   const sorted = sortContentCards(cards, tagOrder);
@@ -42,8 +43,8 @@ export function filterContentCards(cards, selectedTag = null, tagOrder = []) {
 /** Move one existing tag before another; null places it at the end. */
 export function reorderCardTag(order, dragged, before = null) {
   const next = checkedOrder(order);
-  requireValue(typeof dragged === "string" && next.includes(dragged.trim()), "找不到要拖动的标签");
-  requireValue(before === null || (typeof before === "string" && next.includes(before.trim())), "找不到目标标签");
+  requireValue(typeof dragged === "string" && next.includes(dragged.trim()), uiText("找不到要拖动的标签"));
+  requireValue(before === null || (typeof before === "string" && next.includes(before.trim())), uiText("找不到目标标签"));
   const source = dragged.trim(), target = before === null ? null : before.trim();
   if (source === target) return next;
   next.splice(next.indexOf(source), 1);

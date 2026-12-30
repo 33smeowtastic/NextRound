@@ -1,3 +1,4 @@
+import { inEnglish, uiText, languageTag, publicFile, dimensionLabel, storedDimensionName, sampleView } from "./language.js";
 import {
   cornerMarkup,
   workspaceCornerMarkup,
@@ -65,7 +66,7 @@ let activeWorkspace =
     : "formal";
 let switchingWorkspace = false,
   workspaceBusy = false;
-const spaceTitle = () => (activeWorkspace === "demo" ? "演示空间" : "正式档案");
+const spaceTitle = () => (activeWorkspace === "demo" ? uiText("演示空间") : uiText("正式档案"));
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
@@ -77,24 +78,24 @@ const esc = (v) =>
       ],
   );
 const navs = [
-  ["dashboard", "home", "准备控制台"],
-  ["companies", "company", "岗位档案"],
-  ["knowledge", "book", "知识库"],
-  ["train", "train", "训练室"],
-  ["interviews", "archive", "面试档案"],
-  ["analytics", "chart", "成长分析"],
-  ["decision", "decision", "决策中心"],
+  ["dashboard", "home", uiText("准备控制台")],
+  ["companies", "company", uiText("岗位档案")],
+  ["knowledge", "book", uiText("知识库")],
+  ["train", "train", uiText("训练室")],
+  ["interviews", "archive", uiText("面试档案")],
+  ["analytics", "chart", uiText("成长分析")],
+  ["decision", "decision", uiText("决策中心")],
 ];
 const statuses = ["未沟通", "已沟通", "简历已投递", "约面试", "面试完成", "Offer", "不通过", "关注", "沟通", "待面试", "面试中", "结束"];
 const types = {
-  companies: "单位",
-  jobs: "岗位",
-  questions: "题目",
-  scripts: "介绍稿",
-  contentCards: "内容卡片",
-  interviews: "面试",
-  sessions: "训练",
-  scheduleItems: "日程",
+  companies: uiText("单位"),
+  jobs: uiText("岗位"),
+  questions: uiText("题目"),
+  scripts: uiText("介绍稿"),
+  contentCards: uiText("内容卡片"),
+  interviews: uiText("面试"),
+  sessions: uiText("训练"),
+  scheduleItems: uiText("日程"),
 };
 let mobileNavOpen = false;
 let themeMode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -107,7 +108,7 @@ function applyTheme() {
   document.body.classList.toggle("theme-dark", themeMode === "dark");
   applyAccentPrefs(accentPrefs, themeMode);
   for (const control of document.querySelectorAll('[data-action="toggle-theme"]')) {
-    const label = themeMode === "light" ? "关灯，切换地狱主题" : "开灯，切换天堂主题";
+    const label = themeMode === "light" ? uiText("关灯，切换地狱主题") : uiText("开灯，切换天堂主题");
     control.setAttribute("aria-label", label);
     control.setAttribute("aria-pressed", String(themeMode === "light"));
     control.title = label;
@@ -189,7 +190,7 @@ function setSave(text) {
     .querySelectorAll(".save-indicator,.auto-status")
     .forEach((e) => (e.textContent = text));
 }
-const saveLabel = () => saveError ? "保存失败 · 请备份" : savePending ? "正在保存…" : "已保存到本机";
+const saveLabel = () => saveError ? uiText("保存失败 · 请备份") : savePending ? uiText("正在保存…") : uiText("已保存到本机");
 function persist() {
   const snapshot = structuredClone(state),
     workspace = activeWorkspace;
@@ -205,8 +206,8 @@ function persist() {
         saveError = true;
         toast(
           e.code === "CONCURRENT_WRITE"
-            ? "另一个窗口已更新数据。请先导出本窗口备份，再重新载入合并。"
-            : `保存失败：${e.message}。请先导出备份。`,
+            ? uiText("另一个窗口已更新数据。请先导出本窗口备份，再重新载入合并。")
+            : uiText("保存失败：{0}。请先导出备份。", e.message),
         );
         throw e;
       } finally {
@@ -229,12 +230,12 @@ function update(collection, id, patch) {
   return state[collection][i];
 }
 const get = (collection, id) => state[collection].find((x) => x.id === id);
-const companyName = (id) => get("companies", id)?.name || "未关联单位";
-const jobName = (id) => get("jobs", id)?.title || "未关联岗位";
+const companyName = (id) => get("companies", id)?.name || uiText("未关联单位");
+const jobName = (id) => get("jobs", id)?.title || uiText("未关联岗位");
 const fmtDate = (v, long = false) =>
   v
     ? new Date(v).toLocaleString(
-        "zh-CN",
+        languageTag(),
         long
           ? {
               month: "long",
@@ -244,14 +245,14 @@ const fmtDate = (v, long = false) =>
             }
           : { month: "2-digit", day: "2-digit" },
       )
-    : "未安排";
+    : uiText("未安排");
 const fmtSeconds = (n) =>
   `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
 const badge = (text, color = "") =>
   `<span class="badge ${color}">${esc(text)}</span>`;
 const btn = (text, action, cls = "", extra = "") =>
   `<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${text}</button>`;
-const quickImport = (module) => `${btn(icon("upload") + "导入", "import-unified", "secondary", `data-module="${module}"`)}${helpTip("统一 AI 整理模板可在“设置 → 使用 AI 协作”下载；此处与设置页使用同一个导入预览。", "统一导入说明")}`;
+const quickImport = (module) => `${btn(icon("upload") + uiText("导入"), "import-unified", "secondary", `data-module="${module}"`)}${helpTip(uiText("统一 AI 整理模板可在“设置 → 使用 AI 协作”下载；此处与设置页使用同一个导入预览。"), uiText("统一导入说明"))}`;
 const bulkSelection = { kind: "", ids: new Set() };
 function selectedIds(kind, rows) {
   if (bulkSelection.kind !== kind) { bulkSelection.kind = kind; bulkSelection.ids.clear(); }
@@ -261,13 +262,13 @@ function selectedIds(kind, rows) {
 }
 function bulkToolbar(kind, rows) {
   const selected = selectedIds(kind, rows);
-  return `<div class="bulk-toolbar"><label><input type="checkbox" data-bulk-select="${kind}" ${rows.length && selected.size === rows.length ? "checked" : ""} ${rows.length ? "" : "disabled"}>全选</label><span>${selected.size ? `已选 ${selected.size} 条` : `共 ${rows.length} 条`}</span>${btn("删除所选", "bulk-trash", "small danger", `data-kind="${kind}" ${selected.size ? "" : "disabled"}`)}</div>`;
+  return `<div class="bulk-toolbar"><label><input type="checkbox" data-bulk-select="${kind}" ${rows.length && selected.size === rows.length ? "checked" : ""} ${rows.length ? "" : "disabled"}>${uiText("全选")}</label><span>${selected.size ? uiText("已选 {0} 条", selected.size) : uiText("共 {0} 条", rows.length)}</span>${btn(uiText("删除所选"), "bulk-trash", "small danger", `data-kind="${kind}" ${selected.size ? "" : "disabled"}`)}</div>`;
 }
-const rowSelect = (kind, row) => `<label class="row-select"><input type="checkbox" data-row-select="${kind}" value="${esc(row.id)}" ${bulkSelection.kind === kind && bulkSelection.ids.has(row.id) ? "checked" : ""} aria-label="选择 ${esc(row.title || row.text || row.name || "记录")}"></label>`;
+const rowSelect = (kind, row) => `<label class="row-select"><input type="checkbox" data-row-select="${kind}" value="${esc(row.id)}" ${bulkSelection.kind === kind && bulkSelection.ids.has(row.id) ? "checked" : ""} aria-label="${uiText("选择 {0}", esc(row.title || row.text || row.name || uiText("记录")))}"></label>`;
 async function trashSelected(kind) {
   const ids = [...bulkSelection.ids].filter((id) => get(kind, id));
   if (!ids.length || trainingLocked()) return;
-  if (!window.confirm(`删除选中的 ${ids.length} 条记录及其关联内容？删除后可在垃圾箱恢复。`)) return;
+  if (!window.confirm(uiText("删除选中的 {0} 条记录及其关联内容？删除后可在垃圾箱恢复。", ids.length))) return;
   let candidate = state;
   for (const id of ids) if (candidate[kind]?.some((row) => row.id === id)) candidate = moveToTrash(candidate, kind, id);
   const task = beginWorkspaceTask();
@@ -284,12 +285,12 @@ async function trashSelected(kind) {
     train.queue = [];
     train.answered = [];
     render();
-    toast(`已删除 ${ids.length} 条记录，可在垃圾箱恢复。`);
+    toast(uiText("已删除 {0} 条记录，可在垃圾箱恢复。", ids.length));
   } finally { endWorkspaceTask(task); }
 }
 const empty = (title, text, action = "", label = "", compact = false) =>
   `<div class="empty ${compact ? "compact" : ""}"><h3>${title}</h3><p>${text}</p>${action ? btn(label, action, "small secondary") : ""}</div>`;
-function opts(rows, value, label = "name", blank = "不关联") {
+function opts(rows, value, label = "name", blank = uiText("不关联")) {
   return (
     `<option value="">${blank}</option>` +
     rows
@@ -339,45 +340,45 @@ function portal() {
     <div class="poster-print">
     <div class="poster-ground" aria-hidden="true"></div>
     <div class="poster-patina" aria-hidden="true"></div>
-    <section class="poster-stage" aria-label="下一场 · NextRound">
+    <section class="poster-stage" aria-label="${uiText("下一场 · NextRound")}">
       <div class="poster-architecture" aria-hidden="true"></div>
-      <div class="poster-scene" aria-hidden="true"><div class="scene-environment"><picture><source media="(max-width:780px)" srcset="./assets/v3-portal/environment-no-ring-mobile.webp"><img class="scene-background" src="./assets/v3-portal/environment-no-ring.webp" width="1672" height="941" alt=""></picture></div><div class="scene-subject"><div class="scene-panorama">
+      <div class="poster-scene" aria-hidden="true"><div class="scene-environment"><picture><source media="(max-width:780px)" srcset="${publicFile("assets/v3-portal/environment-no-ring-mobile.webp")}"><img class="scene-background" src="${publicFile("assets/v3-portal/environment-no-ring.webp")}" width="1672" height="941" alt=""></picture></div><div class="scene-subject"><div class="scene-panorama">
         
         <div class="atlas-orbit" aria-hidden="true"><i></i><i></i><span>${posterStar()}</span></div>
         <div class="scene-contact-shadow"></div><div class="wizard-contact-shadow"></div>
         ${portalReflection()}
         ${portalArc("left")}
         ${headHalo()}
-        <img class="scene-wizard" src="./assets/v3-portal/wizard-cutout.png" width="1277" height="1231" alt="">
-        <img data-head-x="1487" data-head-y="542" class="scene-angel scene-statue" src="./assets/v3-portal/angel-cutout.png" width="3342" height="1882" alt="">
-        <img data-head-x="761" data-head-y="1085" class="scene-demon scene-statue" src="./assets/v3-portal/demon-cutout.png" width="3612" height="2228" alt="">
+        <img class="scene-wizard" src="${publicFile("assets/v3-portal/wizard-cutout.png")}" width="1277" height="1231" alt="">
+        <img data-head-x="1487" data-head-y="542" class="scene-angel scene-statue" src="${publicFile("assets/v3-portal/angel-cutout.png")}" width="3342" height="1882" alt="">
+        <img data-head-x="761" data-head-y="1085" class="scene-demon scene-statue" src="${publicFile("assets/v3-portal/demon-cutout.png")}" width="3612" height="2228" alt="">
         ${portalArc("right")}
       </div></div></div>
 
 
       <header class="portal-intro">
-        <div class="wordmark"><h1><span class="visually-hidden">NextRound</span><img class="wordmark-art" src="./assets/v3-refine/lettering-wordmark.webp" width="1920" height="819" alt="" aria-hidden="true"></h1></div>
-        <div class="poster-name"><i aria-hidden="true">${posterStar()}</i><span>下一场</span><i aria-hidden="true">${posterStar()}</i></div>
+        <div class="wordmark"><h1><span class="visually-hidden">NextRound</span><img class="wordmark-art" src="${publicFile("assets/v3-refine/lettering-wordmark.webp")}" width="1920" height="819" alt="" aria-hidden="true"></h1></div>
+        <div class="poster-name"><i aria-hidden="true">${posterStar()}</i><span>${uiText("下一场")}</span><i aria-hidden="true">${posterStar()}</i></div>
         <p class="poster-motto">${themeMode === "dark" ? "Solve et Coagula" : "Invenies Occultum Lapidem"}</p>
         <div class="poster-rule" aria-hidden="true"><span></span>${posterStar()}<span></span></div>
-        <div class="poster-caption"><p><span>准备 · 训练</span> <i aria-hidden="true">·</i> <span>记录 · 复盘</span></p></div>
+        <div class="poster-caption"><p><span>${uiText("准备 · 训练")}</span> <i aria-hidden="true">·</i> <span>${uiText("记录 · 复盘")}</span></p></div>
       </header>
       <span class="poster-side-note" aria-hidden="true">PREPARATION & PRACTICE</span>
     </section>
     <div class="entrances">
-      <section class="entrance interview-entry">${entryFrame()}<div class="entry-ornament" aria-hidden="true"></div><div class="entry-orbit" aria-hidden="true"></div><img class="entry-portrait knight-portrait" src="./assets/v3/knight.webp" alt="" width="1024" height="1536"><div class="entry-heading"><h2><span class="visually-hidden">Interview</span><span class="card-title-art card-title-interview"><img src="./assets/v3-refine/lettering-interview.webp" width="2172" height="724" alt="" aria-hidden="true"></span></h2><div class="entry-divider" aria-hidden="true"><span></span>${posterStar()}</div><p>面试训练与备考记录</p><small class="entry-translation">INTERVIEW &amp; EXAMS</small></div><a class="entry-cta" href="#/dashboard" data-action="open-formal" aria-label="进入面试空间">${posterArrow()}<span class="visually-hidden">进入面试空间</span></a>${posterStar("entry-star")}</section>
-      <section class="entrance ritual-entry" aria-disabled="true">${entryFrame()}<div class="entry-ornament" aria-hidden="true"></div><div class="entry-orbit" aria-hidden="true"></div><img class="entry-portrait oracle-portrait" src="./assets/v3/oracle.webp" alt="" width="1536" height="1024"><div class="entry-heading"><h2><span class="visually-hidden">Ritual</span><span class="card-title-art card-title-ritual"><img src="./assets/v3-refine/lettering-ritual.webp" width="2172" height="724" alt="" aria-hidden="true"></span></h2><div class="entry-divider" aria-hidden="true"><span></span>${posterStar()}</div><p>仪式实践与研习记录</p><small class="construction"><span class="entry-translation">RITUAL &amp; PRACTICE</span><span class="construction-status">建设中，敬请期待</span></small></div><span class="entry-cta disabled" aria-hidden="true">${posterArrow()}</span>${posterStar("entry-star")}</section>
+      <section class="entrance interview-entry">${entryFrame()}<div class="entry-ornament" aria-hidden="true"></div><div class="entry-orbit" aria-hidden="true"></div><img class="entry-portrait knight-portrait" src="${publicFile("assets/v3/knight.webp")}" alt="" width="1024" height="1536"><div class="entry-heading"><h2><span class="visually-hidden">Interview</span><span class="card-title-art card-title-interview"><img src="${publicFile("assets/v3-refine/lettering-interview.webp")}" width="2172" height="724" alt="" aria-hidden="true"></span></h2><div class="entry-divider" aria-hidden="true"><span></span>${posterStar()}</div><p>${uiText("面试训练与备考记录")}</p><small class="entry-translation">INTERVIEW &amp; EXAMS</small></div><a class="entry-cta" href="#/dashboard" data-action="open-formal" aria-label="${uiText("进入面试空间")}">${posterArrow()}<span class="visually-hidden">${uiText("进入面试空间")}</span></a>${posterStar("entry-star")}</section>
+      <section class="entrance ritual-entry" aria-disabled="true">${entryFrame()}<div class="entry-ornament" aria-hidden="true"></div><div class="entry-orbit" aria-hidden="true"></div><img class="entry-portrait oracle-portrait" src="${publicFile("assets/v3/oracle.webp")}" alt="" width="1536" height="1024"><div class="entry-heading"><h2><span class="visually-hidden">Ritual</span><span class="card-title-art card-title-ritual"><img src="${publicFile("assets/v3-refine/lettering-ritual.webp")}" width="2172" height="724" alt="" aria-hidden="true"></span></h2><div class="entry-divider" aria-hidden="true"><span></span>${posterStar()}</div><p>${uiText("仪式实践与研习记录")}</p><small class="construction"><span class="entry-translation">RITUAL &amp; PRACTICE</span><span class="construction-status">${uiText("建设中，敬请期待")}</span></small></div><span class="entry-cta disabled" aria-hidden="true">${posterArrow()}</span>${posterStar("entry-star")}</section>
     </div>
     </div>
-    <button type="button" class="poster-demo" data-action="demo">体验演示档案 ${posterArrow()}</button>
+    <button type="button" class="poster-demo" data-action="demo">${uiText("体验演示档案 {0}", posterArrow())}</button>
   </main>`;
 }
 
 function shell(content) {
   const name =
     navs.find((x) => x[0] === route)?.[2] ||
-    (route === "search" ? "全局搜索" : "数据与设置");
-  return `<div class="shell ${mobileNavOpen ? "nav-open" : ""}"><aside class="sidebar" id="sidebar-nav" aria-label="主导航">${shellBrandMarkup({ expanded: mobileNavOpen, mobile: window.matchMedia("(max-width:780px)").matches })}<nav class="nav" aria-label="面试空间导航">${navs.map(([id, ic, label]) => `<a href="#/${id}" class="${route === id ? "active" : ""}" ${route === id ? 'aria-current="page"' : ""} aria-label="${label}" title="${label}">${icon(ic)}<span class="nav-label">${label}</span></a>`).join("")}</nav><div class="side-bottom"><nav class="nav side-utilities" aria-label="空间操作"><button type="button" class="nav-utility theme-toggle" data-action="toggle-theme" aria-label="${themeMode === "light" ? "关灯，切换地狱主题" : "开灯，切换天堂主题"}" aria-pressed="${themeMode === "light"}" title="切换灯光主题">${icon(themeMode === "light" ? "sun" : "moon")}<span class="nav-label">开关灯</span></button><button type="button" class="nav-utility share-toggle" data-corner-share aria-label="分享下一场" title="分享下一场">${icon("share")}<span class="nav-label">分享</span></button><a href="#/settings" aria-label="数据与设置" title="数据与设置" ${route === "settings" ? 'aria-current="page"' : ""} class="${route === "settings" ? "active" : ""}">${icon("settings")}<span class="nav-label">数据与设置</span></a><a href="#/" aria-label="返回双入口首页" title="返回双入口首页">${icon("back")}<span class="nav-label">返回首页</span></a></nav><div class="side-local"><span class="dot"></span> 本地空间<small>数据仅存于此设备</small></div></div></aside><button type="button" class="nav-scrim" data-action="toggle-nav" aria-label="关闭导航" aria-hidden="${!mobileNavOpen}" ${mobileNavOpen ? "" : "inert"}></button><div class="workspace"><header class="topbar"><div class="topbar-location"><div class="crumb"><a class="workspace-brand" href="#/" aria-label="下一场 NextRound 首页">${doorMark()}<span>NextRound</span></a><span>/</span><b>${name}</b></div></div><div class="top-actions">${activeWorkspace === "demo" ? `<span class="action-with-help">${btn("返回正式档案", "formal", "small secondary")}${helpTip("示例和所有修改只保存在演示空间，正式档案独立保存。", "演示档案说明")}</span>` : ""}<button type="button" class="search-button" data-action="search" aria-label="搜索所有档案">${icon("search")}<span>搜索档案与问题</span><kbd>/</kbd></button><div class="workspace-status"><span class="workspace-badge">${spaceTitle()}</span><span class="save-indicator">${saveLabel()}</span></div></div></header><main class="main enter-motion" id="workspace-main" tabindex="-1">${workspaceNotice()}${content}<footer class="footer-note">下一场 · NextRound &nbsp; / &nbsp; ${activeWorkspace === "demo" ? "独立演示空间 · 内容仅用于体验" : "正式档案 · 数据仅保存在此设备"}</footer></main></div>${workspaceCornerMarkup()}</div>`;
+    (route === "search" ? uiText("全局搜索") : uiText("数据与设置"));
+  return `<div class="shell ${mobileNavOpen ? "nav-open" : ""}"><aside class="sidebar" id="sidebar-nav" aria-label="${uiText("主导航")}">${shellBrandMarkup({ expanded: mobileNavOpen, mobile: window.matchMedia("(max-width:780px)").matches })}<nav class="nav" aria-label="${uiText("面试空间导航")}">${navs.map(([id, ic, label]) => `<a href="#/${id}" class="${route === id ? "active" : ""}" ${route === id ? 'aria-current="page"' : ""} aria-label="${label}" title="${label}">${icon(ic)}<span class="nav-label">${label}</span></a>`).join("")}</nav><div class="side-bottom"><nav class="nav side-utilities" aria-label="${uiText("空间操作")}"><button type="button" class="nav-utility theme-toggle" data-action="toggle-theme" aria-label="${themeMode === "light" ? uiText("关灯，切换地狱主题") : uiText("开灯，切换天堂主题")}" aria-pressed="${themeMode === "light"}" title="${uiText("切换灯光主题")}">${icon(themeMode === "light" ? "sun" : "moon")}<span class="nav-label">${uiText("开关灯")}</span></button><button type="button" class="nav-utility share-toggle" data-corner-share aria-label="${uiText("分享下一场")}" title="${uiText("分享下一场")}">${icon("share")}<span class="nav-label">${uiText("分享")}</span></button><a href="#/settings" aria-label="${uiText("数据与设置")}" title="${uiText("数据与设置")}" ${route === "settings" ? 'aria-current="page"' : ""} class="${route === "settings" ? "active" : ""}">${icon("settings")}<span class="nav-label">${uiText("数据与设置")}</span></a><a href="#/" aria-label="${uiText("返回双入口首页")}" title="${uiText("返回双入口首页")}">${icon("back")}<span class="nav-label">${uiText("返回首页")}</span></a></nav><div class="side-local"><span class="dot"></span> ${uiText("本地空间")}<small>${uiText("数据仅存于此设备")}</small></div></div></aside><button type="button" class="nav-scrim" data-action="toggle-nav" aria-label="${uiText("关闭导航")}" aria-hidden="${!mobileNavOpen}" ${mobileNavOpen ? "" : "inert"}></button><div class="workspace"><header class="topbar"><div class="topbar-location"><div class="crumb"><a class="workspace-brand" href="#/" aria-label="${uiText("下一场 NextRound 首页")}">${doorMark()}<span>NextRound</span></a><span>/</span><b>${name}</b></div></div><div class="top-actions">${activeWorkspace === "demo" ? `<span class="action-with-help">${btn(uiText("返回正式档案"), "formal", "small secondary")}${helpTip(uiText("示例和所有修改只保存在演示空间，正式档案独立保存。"), uiText("演示档案说明"))}</span>` : ""}<button type="button" class="search-button" data-action="search" aria-label="${uiText("搜索所有档案")}">${icon("search")}<span>${uiText("搜索档案与问题")}</span><kbd>/</kbd></button><div class="workspace-status"><span class="workspace-badge">${spaceTitle()}</span><span class="save-indicator">${saveLabel()}</span></div></div></header><main class="main enter-motion" id="workspace-main" tabindex="-1">${workspaceNotice()}${content}<footer class="footer-note">${uiText("下一场 · NextRound &nbsp; / &nbsp; {0}", activeWorkspace === "demo" ? uiText("独立演示空间 · 内容仅用于体验") : uiText("正式档案 · 数据仅保存在此设备"))}</footer></main></div>${workspaceCornerMarkup()}</div>`;
 }
 function setMobileNavigation(open) {
   mobileNavOpen = Boolean(open) && window.matchMedia("(max-width:780px)").matches;
@@ -391,14 +392,14 @@ function setMobileNavigation(open) {
   if (window.matchMedia("(max-width:780px)").matches) {
     brand.setAttribute("aria-expanded", String(mobileNavOpen));
     brand.setAttribute("aria-controls", "sidebar-nav");
-    brand.setAttribute("aria-label", mobileNavOpen ? "骨汤造物所首页" : "展开导航");
+    brand.setAttribute("aria-label", mobileNavOpen ? uiText("骨汤造物所首页") : uiText("展开导航"));
     if (mobileNavOpen) brand.removeAttribute("data-action");
     else brand.dataset.action = "expand-brand-nav";
   } else {
     brand.removeAttribute("data-action");
     brand.removeAttribute("aria-expanded");
     brand.removeAttribute("aria-controls");
-    brand.setAttribute("aria-label", "骨汤造物所首页");
+    brand.setAttribute("aria-label", uiText("骨汤造物所首页"));
   }
 }
 // Preserve keyboard position when a view is re-rendered, including dialog return targets.
@@ -471,28 +472,78 @@ function reportFormError(form, message = "", fields = [], focus = false) {
   });
   if (focus) (controls[0] || error)?.focus();
 }
+// Only project sample text during synchronous HTML construction. Saving,
+// exporting and scoring continue to operate on the original archive.
+let builtinDemo;
+function displayedArchive() {
+  if (activeWorkspace !== "demo" || !inEnglish() || !state.settings.demo) return state;
+  return sampleView(state, builtinDemo ??= createDemoState());
+}
+function withDisplayLabels(build) {
+  const original = state;
+  try {
+    state = displayedArchive();
+    return build();
+  } finally {
+    state = original;
+  }
+}
+function pageMarkup() {
+  return withDisplayLabels(() => route === "/" ? portal() : shell(({
+      dashboard, train:training, knowledge, companies, interviews, analytics,
+      decision, settings, search:globalSearch,
+    })[route]?.() || dashboard()));
+}
+const categories = () => [...new Set([...TRAINING_MODULES, ...questionCategoriesFor("enterprise"), ...questionCategoriesFor("civil-service")])];
+function categoryLabel(key) {
+  return key === "未分类" || categories().includes(key) ? uiText(key) : key;
+}
+function categoryKey(label) {
+  return (inEnglish() && categories().find(key => uiText(key) === label)) || label;
+}
+// Settings remain on screen after saving. Advance the baseline of that
+// form only, and only to the values submitted before persistence began.
+const savedControls = new WeakMap();
+function currentValue(el) {
+  if (el.type === "checkbox" || el.type === "radio") return el.checked;
+  if (el.multiple && el.options) return JSON.stringify([...el.selectedOptions].map(o => o.value));
+  return el.value;
+}
+async function persistSettings(form) {
+  const submitted = [...form.querySelectorAll("input, textarea, select")].map(el => [el, currentValue(el)]);
+  await persist();
+  for (const [el,value] of submitted) savedControls.set(el,value);
+}
+function editedControl(el) {
+  if (savedControls.has(el)) return currentValue(el) !== savedControls.get(el);
+  if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
+  if (el.options) {
+    const options = [...el.options];
+    if (!el.multiple && !options.some(o => o.defaultSelected)) return el.selectedIndex !== options.findIndex(o => !o.disabled);
+    return options.some(o => o.selected !== o.defaultSelected);
+  }
+  return el.value !== el.defaultValue;
+}
+// Switching documents must not discard an open editor, recording, or pending save.
+window.addEventListener("nextround:beforelanguagechange", event => {
+  let problem;
+  if (savePending || saveError || workspaceBusy || switchingWorkspace) {
+    problem = saveError ? uiText("内容尚未成功写入，请前往设置导出备份。") : uiText("请等待档案操作完成，再切换语言。");
+  } else if (trainingLocked() || train.recording || train.note) {
+    problem = uiText("请先结束本次训练或录音，再切换语言。");
+  } else if (document.querySelector("dialog[open]") ||
+      [...document.querySelectorAll("#app form :is(input, textarea, select)")].some(editedControl)) {
+    problem = uiText("请先保存或放弃当前编辑，再切换语言。");
+  }
+  if (problem) { event.preventDefault(); toast(problem); }
+});
 function render() {
   const focused = rememberUiFocus();
   applyTheme();
   const openSettings = route === "settings" ? [...document.querySelectorAll(".settings-panel[open]")].map(panel => panel.dataset.section) : [];
   closeHelpTips();
   const previousAgendaScroll = document.querySelector("#agenda-timeline")?.scrollTop;
-  const content =
-    route === "/"
-      ? portal()
-      : shell(
-          {
-            dashboard,
-            train: training,
-            knowledge,
-            companies,
-            interviews,
-            analytics,
-            decision,
-            settings,
-            search: globalSearch,
-          }[route]?.() || dashboard(),
-        );
+  const content = pageMarkup();
   const existing = $("#app > .shell");
   if (existing && route !== "/") {
     // Preserve the side rail itself so opening/closing transitions survive route changes.
@@ -551,11 +602,11 @@ function editorContext(isNew) {
 async function switchWorkspace(workspace) {
   if (switchingWorkspace) return false;
   if (workspaceBusy) {
-    toast("请等待当前文件操作完成，再切换空间。");
+    toast(uiText("请等待当前文件操作完成，再切换空间。"));
     return false;
   }
   if (trainingLocked() || train.recording) {
-    toast("本次训练尚未结束，请先完成复盘或重置无录音的训练，再切换空间。");
+    toast(uiText("本次训练尚未结束，请先完成复盘或重置无录音的训练，再切换空间。"));
     return false;
   }
   closeAgendaDialog();
@@ -595,7 +646,7 @@ async function switchWorkspace(workspace) {
     render();
     return true;
   } catch (e) {
-    toast(`空间未切换：${e.message}`);
+    toast(uiText("空间未切换：{0}", e.message));
     return false;
   } finally {
     switchingWorkspace = false;
@@ -609,14 +660,14 @@ function showTrash() {
   const dialog = document.createElement("dialog");
   dialog.className = "sheet";
   dialog.id = "trash-dialog";
-  dialog.innerHTML = `<header class="sheet-header trash-header"><div><div class="trash-title-row"><h2>${spaceTitle()} · 垃圾箱</h2>${btn(icon("trash"), "empty-trash", "small danger trash-empty-button", `aria-label="清空垃圾箱" title="清空垃圾箱" ${entries.length ? "" : "disabled"}`)}</div><p class="auto-status">${entries.length} 组已删除记录</p></div><button type="button" class="icon-btn" data-action="close-trash" aria-label="关闭垃圾箱">${icon("close")}</button></header><div class="sheet-content">${entries.map((entry) => `<section class="editor-section"><h3>${esc(entry.label)}</h3><p class="trace">${esc(types[entry.collection] || "记录")} · ${fmtDate(entry.deletedAt, true)}</p><details class="history-entry"><summary>查看记录与附件清单</summary>${Object.entries(entry.records).filter(([, rows]) => rows.length).map(([key, rows]) => `<h4>${esc(types[key] || "附件")} · ${rows.length}</h4><pre>${esc(JSON.stringify(rows, (key, value) => key === "data" ? "[附件数据已保存在垃圾箱中]" : value, 2))}</pre>`).join("")}</details>${entry.conflicts?.length ? `<details class="history-entry"><summary>随记录保留的冲突版本 · ${entry.conflicts.length}</summary><pre>${esc(JSON.stringify(entry.conflicts, (key, value) => key === "data" ? "[附件数据已保存在垃圾箱中]" : value, 2))}</pre></details>` : ""}<div class="button-row">${btn("恢复记录", "restore-trash", "small secondary", `data-id="${esc(entry.id)}"`)}${btn("彻底删除", "delete-trash", "small danger", `data-id="${esc(entry.id)}"`)}</div></section>`).join("") || '<p class="muted">垃圾箱是空的。删除后的记录可在这里恢复。</p>'}</div>`;
+  dialog.innerHTML = `<header class="sheet-header trash-header"><div><div class="trash-title-row"><h2>${uiText("{0} · 垃圾箱", spaceTitle())}</h2>${btn(icon("trash"), "empty-trash", "small danger trash-empty-button", `aria-label="${uiText("清空垃圾箱")}" title="${uiText("清空垃圾箱")}" ${entries.length ? "" : "disabled"}`)}</div><p class="auto-status">${uiText("{0} 组已删除记录", entries.length)}</p></div><button type="button" class="icon-btn" data-action="close-trash" aria-label="${uiText("关闭垃圾箱")}">${icon("close")}</button></header><div class="sheet-content">${entries.map((entry) => `<section class="editor-section"><h3>${esc(entry.label)}</h3><p class="trace">${esc(types[entry.collection] || uiText("记录"))} · ${fmtDate(entry.deletedAt, true)}</p><details class="history-entry"><summary>${uiText("查看记录与附件清单")}</summary>${Object.entries(entry.records).filter(([, rows]) => rows.length).map(([key, rows]) => `<h4>${esc(types[key] || uiText("附件"))} · ${rows.length}</h4><pre>${esc(JSON.stringify(rows, (key, value) => key === "data" ? uiText("[附件数据已保存在垃圾箱中]") : value, 2))}</pre>`).join("")}</details>${entry.conflicts?.length ? `<details class="history-entry"><summary>${uiText("随记录保留的冲突版本 · {0}", entry.conflicts.length)}</summary><pre>${esc(JSON.stringify(entry.conflicts, (key, value) => key === "data" ? uiText("[附件数据已保存在垃圾箱中]") : value, 2))}</pre></details>` : ""}<div class="button-row">${btn(uiText("恢复记录"), "restore-trash", "small secondary", `data-id="${esc(entry.id)}"`)}${btn(uiText("彻底删除"), "delete-trash", "small danger", `data-id="${esc(entry.id)}"`)}</div></section>`).join("") || `<p class="muted">${uiText("垃圾箱是空的。删除后的记录可在这里恢复。")}</p>`}</div>`;
   document.body.append(dialog);
   dialog.addEventListener("close", () => dialog.remove());
   showUiDialog(dialog, '[data-action="close-trash"]');
 }
 async function clearCurrentArchive() {
-  if (workspaceBusy || switchingWorkspace) return toast("请等待当前档案操作完成。");
-  if (trainingLocked() || train.recording) return toast("请先结束本次训练，再清空当前档案。");
+  if (workspaceBusy || switchingWorkspace) return toast(uiText("请等待当前档案操作完成。"));
+  if (trainingLocked() || train.recording) return toast(uiText("请先结束本次训练，再清空当前档案。"));
   if (editor && !flushEditor(true)) return;
   if (editor) closeEditor();
   const task = beginWorkspaceTask();
@@ -624,7 +675,7 @@ async function clearCurrentArchive() {
   try {
     await saveQueue;
     verifyWorkspaceTask(task);
-    if (!window.confirm(`清空当前${spaceTitle()}？\n\n该空间的全部记录、录音、附件、设置、冲突版本和垃圾箱将被彻底删除，无法撤销。\n建议先导出完整备份。另一空间不受影响。`)) return;
+    if (!window.confirm(uiText("清空当前{0}？\n\n该空间的全部记录、录音、附件、设置、冲突版本和垃圾箱将被彻底删除，无法撤销。\n建议先导出完整备份。另一空间不受影响。", spaceTitle()))) return;
     verifyWorkspaceTask(task);
     const candidate = blankState();
     await saveState(candidate, { workspace: task.workspace });
@@ -636,9 +687,9 @@ async function clearCurrentArchive() {
     bulkSelection.ids.clear();
     Object.assign(view, { company: "", job: "", search: "", category: "", cardTag: null });
     render();
-    toast(`当前${spaceTitle()}已清空，另一空间未改变。`);
+    toast(uiText("当前{0}已清空，另一空间未改变。", spaceTitle()));
   } catch (error) {
-    toast(`档案未清空：${error.message}`);
+    toast(uiText("档案未清空：{0}", error.message));
   } finally {
     endWorkspaceTask(task);
   }
@@ -647,7 +698,7 @@ async function clearCurrentArchive() {
 async function changeTrash(action, id, collection) {
   const moving = ["trash-record", "trash-list-record"].includes(action);
   if (trainingLocked()) {
-    toast("请先结束本次训练，再操作垃圾箱。");
+    toast(uiText("请先结束本次训练，再操作垃圾箱。"));
     return;
   }
   if (editor && !flushEditor(true)) return;
@@ -659,14 +710,14 @@ async function changeTrash(action, id, collection) {
     candidate = moveToTrash(state, kind, entityId);
     const entry = candidate.trash.at(-1);
     const count = Object.values(entry.records).reduce((n, rows) => n + rows.length, 0);
-    if (!window.confirm(`删除「${entry.label}」？\n包含关联记录与附件共 ${count} 条，删除后可在垃圾箱恢复。`)) return;
+    if (!window.confirm(uiText("删除「{0}」？\n包含关联记录与附件共 {1} 条，删除后可在垃圾箱恢复。", entry.label, count))) return;
   } else if (action === "restore-trash") candidate = restoreTrash(state, id);
   else if (action === "delete-trash") {
     const entry = (state.trash || []).find((entry) => entry.id === id);
-    if (!entry || !window.confirm(`彻底删除「${entry.label}」及其垃圾箱内的关联记录与附件？\n此操作无法撤销。`)) return;
+    if (!entry || !window.confirm(uiText("彻底删除「{0}」及其垃圾箱内的关联记录与附件？\n此操作无法撤销。", entry.label))) return;
     candidate = deleteTrash(state, id);
   } else {
-    if (!(state.trash || []).length || !window.confirm(`清空${spaceTitle()}的垃圾箱？\n所有垃圾箱记录与其中附件将被彻底删除，无法撤销。`)) return;
+    if (!(state.trash || []).length || !window.confirm(uiText("清空{0}的垃圾箱？\n所有垃圾箱记录与其中附件将被彻底删除，无法撤销。", spaceTitle()))) return;
     candidate = emptyTrash(state);
   }
   // Close the editor before awaiting storage so its delayed autosave cannot race deletion.
@@ -693,9 +744,9 @@ async function changeTrash(action, id, collection) {
     train.attachmentIds = [...(state.settings.trainingDraft?.attachmentIds || [])];
     render();
     if (!moving) showTrash();
-    toast(moving ? "已删除，可在数据与设置的垃圾箱恢复或彻底删除。" : action === "restore-trash" ? "记录已恢复。" : "已彻底删除垃圾箱内容。");
+    toast(moving ? uiText("已删除，可在数据与设置的垃圾箱恢复或彻底删除。") : action === "restore-trash" ? uiText("记录已恢复。") : uiText("已彻底删除垃圾箱内容。"));
   } catch (error) {
-    toast(`垃圾箱未更新：${error.message}`);
+    toast(uiText("垃圾箱未更新：{0}", error.message));
   } finally {
     endWorkspaceTask(task);
   }
@@ -747,7 +798,7 @@ function agendaLocalDateTime(value) {
 function agendaKnowledgeOptions(kind, selected = "") {
   const collection = ["questions", "scripts", "contentCards"].includes(kind) ? kind : "";
   const rows = collection ? state[collection] || [] : [];
-  return `<option value="">${collection ? "不关联具体内容" : "先选择知识库类型"}</option>${rows.map((row) => `<option value="${esc(row.id)}" ${row.id === selected ? "selected" : ""}>${esc(row.title || row.text || "未命名内容")}</option>`).join("")}`;
+  return `<option value="">${collection ? uiText("不关联具体内容") : uiText("先选择知识库类型")}</option>${rows.map((row) => `<option value="${esc(row.id)}" ${row.id === selected ? "selected" : ""}>${esc(row.title || row.text || uiText("未命名内容"))}</option>`).join("")}`;
 }
 function agendaKnowledgeLabel(item) {
   const collection = item.knowledgeKind;
@@ -758,7 +809,7 @@ function agendaEntries() {
   const planned = (state.scheduleItems || []).map((item) => {
     const linked = state.interviews.find((interview) => interview.scheduleId === item.id);
     return linked && !item.interviewId
-      ? { ...item, interviewId: linked.id, interviewTitle: `${companyName(linked.companyId)} · ${linked.round || "面试"}` }
+      ? { ...item, interviewId: linked.id, interviewTitle: `${companyName(linked.companyId)} · ${linked.round || uiText("面试")}` }
       : item;
   });
   const duplicated = new Set(planned.filter((item) => item.type === "interview" && item.interviewId &&
@@ -767,15 +818,15 @@ function agendaEntries() {
     ...planned.map((item) => ({ ...item, source: "schedule" })),
     ...state.interviews.filter((item) => item.scheduledAt && !duplicated.has(item.id)).map((item) => ({
       id: item.id, startsAt: item.scheduledAt, type: "interview", source: "interview", interviewId: item.id,
-      companyId: item.companyId, title: `${companyName(item.companyId)} · ${item.round || "面试"}`,
-      notes: `${jobName(item.jobId)} · ${item.format || "形式待定"}`,
+      companyId: item.companyId, title: `${companyName(item.companyId)} · ${item.round || uiText("面试")}`,
+      notes: `${jobName(item.jobId)} · ${uiText(item.format) || uiText("形式待定")}`,
       completed: item.status === "已完成", canceled: item.status === "已取消",
     })),
   ].filter((item) => Number.isFinite(new Date(item.startsAt).getTime()))
     .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt) || a.title.localeCompare(b.title, "zh-CN"));
 }
 function agendaCard(item) {
-  const typeLabel = { general: "日程", training: "训练", "interview-prep": "面试准备", interview: "面试" }[item.type] || "日程";
+  const typeLabel = { general: uiText("日程"), training: uiText("训练"), "interview-prep": uiText("面试准备"), interview: uiText("面试") }[item.type] || uiText("日程");
   const date = new Date(item.startsAt);
   const completed = item.completed === true;
   const company = item.companyId ? (get("companies", item.companyId)?.name || item.companyName) : "";
@@ -785,7 +836,7 @@ function agendaCard(item) {
   const links = [company, interview, knowledge].filter(Boolean).map((name) => `<span>${esc(name)}</span>`).join("");
   const edit = item.source === "schedule";
   const lockedInterview = item.source === "interview" && (completed || item.canceled);
-  return `<article class="agenda-item agenda-type-${esc(item.type)}${completed ? " is-complete" : ""}"><div class="agenda-item-time"><time datetime="${esc(item.startsAt)}">${agendaPad(date.getHours())}:${agendaPad(date.getMinutes())}</time><span class="agenda-type">${typeLabel}</span></div><div class="agenda-item-body"><h3>${edit ? `<button type="button" class="agenda-title-button" data-action="agenda-edit" data-id="${esc(item.id)}">${esc(item.title)}</button>` : esc(item.title)}</h3>${links ? `<div class="agenda-item-links">${links}</div>` : ""}${item.notes ? `<p>${esc(item.notes)}</p>` : ""}</div><div class="agenda-actions">${item.type === "training" ? btn("进入训练", "agenda-train", "small", `data-id="${esc(item.id)}"`) : item.interviewId ? btn("查看面试", "agenda-open-link", "small secondary", `data-kind="interviews" data-id="${esc(item.interviewId)}"`) : ""}${item.companyId && get("companies", item.companyId) ? btn("单位", "agenda-open-link", "small secondary", `data-kind="companies" data-id="${esc(item.companyId)}"`) : ""}${item.knowledgeId && get(item.knowledgeKind, item.knowledgeId) ? btn("知识库", "agenda-open-link", "small secondary", `data-kind="${esc(item.knowledgeKind)}" data-id="${esc(item.knowledgeId)}"`) : ""}${edit ? `${btn("编辑", "agenda-edit", "small secondary", `data-id="${esc(item.id)}"`)}${btn("删除", "agenda-delete", "small danger", `data-id="${esc(item.id)}" aria-label="删除日程 ${esc(item.title)}"`)}` : ""}</div><label class="agenda-completion"><input class="agenda-complete" type="checkbox" data-source="${esc(item.source)}" data-id="${esc(item.id)}" ${completed ? "checked" : ""} ${lockedInterview ? "disabled" : ""} aria-label="${esc(lockedInterview ? "面试状态请在面试档案中修改" : `${completed ? "取消完成" : "标记完成"}：${item.title}`)}"></label></article>`;
+  return `<article class="agenda-item agenda-type-${esc(item.type)}${completed ? " is-complete" : ""}"><div class="agenda-item-time"><time datetime="${esc(item.startsAt)}">${agendaPad(date.getHours())}:${agendaPad(date.getMinutes())}</time><span class="agenda-type">${typeLabel}</span></div><div class="agenda-item-body"><h3>${edit ? `<button type="button" class="agenda-title-button" data-action="agenda-edit" data-id="${esc(item.id)}">${esc(item.title)}</button>` : esc(item.title)}</h3>${links ? `<div class="agenda-item-links">${links}</div>` : ""}${item.notes ? `<p>${esc(item.notes)}</p>` : ""}</div><div class="agenda-actions">${item.type === "training" ? btn(uiText("进入训练"), "agenda-train", "small", `data-id="${esc(item.id)}"`) : item.interviewId ? btn(uiText("查看面试"), "agenda-open-link", "small secondary", `data-kind="interviews" data-id="${esc(item.interviewId)}"`) : ""}${item.companyId && get("companies", item.companyId) ? btn(uiText("单位"), "agenda-open-link", "small secondary", `data-kind="companies" data-id="${esc(item.companyId)}"`) : ""}${item.knowledgeId && get(item.knowledgeKind, item.knowledgeId) ? btn(uiText("知识库"), "agenda-open-link", "small secondary", `data-kind="${esc(item.knowledgeKind)}" data-id="${esc(item.knowledgeId)}"`) : ""}${edit ? `${btn(uiText("编辑"), "agenda-edit", "small secondary", `data-id="${esc(item.id)}"`)}${btn(uiText("删除"), "agenda-delete", "small danger", `data-id="${esc(item.id)}" aria-label="${uiText("删除日程 {0}", esc(item.title))}"`)}` : ""}</div><label class="agenda-completion"><input class="agenda-complete" type="checkbox" data-source="${esc(item.source)}" data-id="${esc(item.id)}" ${completed ? "checked" : ""} ${lockedInterview ? "disabled" : ""} aria-label="${esc(lockedInterview ? uiText("面试状态请在面试档案中修改") : `${completed ? uiText("取消完成") : uiText("标记完成")}：${item.title}`)}"></label></article>`;
 }
 function dashboard() {
   const today = agendaDateKey(new Date());
@@ -795,8 +846,8 @@ function dashboard() {
   const weekEntries = entries.filter((item) => agendaDateKey(item.startsAt) >= days[0].key && agendaDateKey(item.startsAt) <= days[6].key);
   const visibleDays = [...new Set([today, view.agendaDate, ...entries.map((item) => agendaDateKey(item.startsAt))])]
     .sort().map((key) => ({ key, date: agendaDateFromKey(key) }));
-  const monthLabel = `${days[0].date.getFullYear()} 年 ${days[0].date.getMonth() + 1} 月${days[0].date.getMonth() === days[6].date.getMonth() ? "" : ` — ${days[6].date.getMonth() + 1} 月`}`;
-  return `<div class="agenda-page"><header class="agenda-header"><div><h1>我的日程</h1><p>把下一场安排进时间里。面试自动收录，训练和重要事项由您安排。</p></div><div class="agenda-header-side"><span>${new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" })}</span></div></header><div class="agenda-overview"><div><strong>${weekEntries.length}</strong><span>本周安排</span></div><div><strong>${weekEntries.filter((item) => item.type === "interview").length}</strong><span>面试</span></div><div><strong>${weekEntries.filter((item) => item.type === "training").length}</strong><span>训练</span></div><a href="#/train">直接进入训练室 ${icon("arrow")}</a></div><div class="page-quick-actions agenda-quick-actions">${btn(icon("plus") + "新增", "agenda-new", "agenda-add-button")}${quickImport("schedules")}</div><section class="agenda-board" aria-label="时间轴日程"><div class="agenda-calendar-controls"><div class="agenda-toolbar"><div><h2>${monthLabel}</h2></div><div class="agenda-toolbar-actions"><button type="button" class="agenda-nav" data-action="agenda-week" data-shift="-7" aria-label="上一周">‹</button><input id="agenda-date" type="date" value="${esc(view.agendaDate)}" aria-label="选择日期"><button type="button" class="agenda-nav" data-action="agenda-week" data-shift="7" aria-label="下一周">›</button>${btn("回到今天", "agenda-today", "small secondary")}</div></div><div class="agenda-week-shell"><div class="agenda-week" role="group" data-week-direction="${view.agendaWeekDirection || ""}" aria-label="选择本周日期，左右滑动切换周">${days.map(({ date, key }) => { const count = weekEntries.filter((item) => agendaDateKey(item.startsAt) === key).length; return `<button type="button" class="agenda-weekday ${key === view.agendaDate ? "is-selected" : ""} ${key === today ? "is-today" : ""}" data-action="agenda-select-date" data-date="${key}" aria-pressed="${key === view.agendaDate}"><span>${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][date.getDay()]}</span><strong>${date.getDate()}</strong><small>${count ? `${count} 项` : "·"}</small></button>`; }).join("")}</div><p class="agenda-swipe-hint">← 左右滑动切换周 →</p></div></div><div class="agenda-timeline" id="agenda-timeline" tabindex="0" role="region" aria-label="日程列表，向上查看过往，向下查看未来">${visibleDays.map(({ date, key }) => { const rows = entries.filter((item) => agendaDateKey(item.startsAt) === key); return `<section class="agenda-day ${key === view.agendaDate ? "is-selected" : ""}" id="agenda-day-${key}"><div class="agenda-date"><time datetime="${key}"><strong>${agendaPad(date.getDate())}</strong><span>${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][date.getDay()]}</span></time>${key === today ? '<em>今天</em>' : ""}</div><div class="agenda-day-content">${rows.length ? rows.map(agendaCard).join("") : `<button type="button" class="agenda-empty" data-action="agenda-new" data-date="${key}"><span>＋</span>这天还没有安排，点击添加</button>`}</div></section>`; }).join("")}</div></section></div>`;
+  const monthLabel = inEnglish() ? new Intl.DateTimeFormat("en",{month:"short",year:"numeric"}).formatRange(days[0].date,days[6].date) : uiText("{0} 年 {1} 月{2}", days[0].date.getFullYear(), days[0].date.getMonth() + 1, days[0].date.getMonth() === days[6].date.getMonth() ? "" : ` ${uiText("— {0} 月", days[6].date.getMonth() + 1)}`);
+  return `<div class="agenda-page"><header class="agenda-header"><div><h1>${uiText("我的日程")}</h1><p>${uiText("把下一场安排进时间里。面试自动收录，训练和重要事项由您安排。")}</p></div><div class="agenda-header-side"><span>${new Date().toLocaleDateString(languageTag(), { month: "long", day: "numeric", weekday: "long" })}</span></div></header><div class="agenda-overview"><div><strong>${weekEntries.length}</strong><span>${uiText("本周安排")}</span></div><div><strong>${weekEntries.filter((item) => item.type === "interview").length}</strong><span>${uiText("面试")}</span></div><div><strong>${weekEntries.filter((item) => item.type === "training").length}</strong><span>${uiText("训练")}</span></div><a href="#/train">${uiText("直接进入训练室 {0}", icon("arrow"))}</a></div><div class="page-quick-actions agenda-quick-actions">${btn(icon("plus") + uiText("新增"), "agenda-new", "agenda-add-button")}${quickImport("schedules")}</div><section class="agenda-board" aria-label="${uiText("时间轴日程")}"><div class="agenda-calendar-controls"><div class="agenda-toolbar"><div><h2>${monthLabel}</h2></div><div class="agenda-toolbar-actions"><button type="button" class="agenda-nav" data-action="agenda-week" data-shift="-7" aria-label="${uiText("上一周")}">‹</button><input id="agenda-date" type="date" value="${esc(view.agendaDate)}" aria-label="${uiText("选择日期")}"><button type="button" class="agenda-nav" data-action="agenda-week" data-shift="7" aria-label="${uiText("下一周")}">›</button>${btn(uiText("回到今天"), "agenda-today", "small secondary")}</div></div><div class="agenda-week-shell"><div class="agenda-week" role="group" data-week-direction="${view.agendaWeekDirection || ""}" aria-label="${uiText("选择本周日期，左右滑动切换周")}">${days.map(({ date, key }) => { const count = weekEntries.filter((item) => agendaDateKey(item.startsAt) === key).length; return `<button type="button" class="agenda-weekday ${key === view.agendaDate ? "is-selected" : ""} ${key === today ? "is-today" : ""}" data-action="agenda-select-date" data-date="${key}" aria-pressed="${key === view.agendaDate}"><span>${[uiText("周日"), uiText("周一"), uiText("周二"), uiText("周三"), uiText("周四"), uiText("周五"), uiText("周六")][date.getDay()]}</span><strong>${date.getDate()}</strong><small>${count ? (inEnglish() ? "• "+count : uiText("{0} 项", count)) : "·"}</small></button>`; }).join("")}</div><p class="agenda-swipe-hint">${uiText("← 左右滑动切换周 →")}</p></div></div><div class="agenda-timeline" id="agenda-timeline" tabindex="0" role="region" aria-label="${uiText("日程列表，向上查看过往，向下查看未来")}">${visibleDays.map(({ date, key }) => { const rows = entries.filter((item) => agendaDateKey(item.startsAt) === key); return `<section class="agenda-day ${key === view.agendaDate ? "is-selected" : ""}" id="agenda-day-${key}"><div class="agenda-date"><time datetime="${key}"><strong>${agendaPad(date.getDate())}</strong><span>${[uiText("周日"), uiText("周一"), uiText("周二"), uiText("周三"), uiText("周四"), uiText("周五"), uiText("周六")][date.getDay()]}</span></time>${key === today ? `<em>${uiText("今天")}</em>` : ""}</div><div class="agenda-day-content">${rows.length ? rows.map(agendaCard).join("") : `<button type="button" class="agenda-empty" data-action="agenda-new" data-date="${key}"><span>＋</span>${uiText("这天还没有安排，点击添加")}</button>`}</div></section>`; }).join("")}</div></section></div>`;
 }
 function closeAgendaDialog() {
   const dialog = $("#agenda-dialog");
@@ -804,7 +855,7 @@ function closeAgendaDialog() {
 }
 function openAgendaDialog(id = "", dateKey = "") {
   closeAgendaDialog();
-  const row = (state.scheduleItems || []).find((item) => item.id === id);
+  const row = (displayedArchive().scheduleItems || []).find((item) => item.id === id);
   const selected = dateKey || view.agendaDate || agendaDateKey(new Date());
   const nextHour = new Date(Date.now() + 3600000);
   nextHour.setMinutes(0, 0, 0);
@@ -812,7 +863,7 @@ function openAgendaDialog(id = "", dateKey = "") {
   const dialog = document.createElement("dialog");
   dialog.id = "agenda-dialog";
   dialog.className = "sheet agenda-dialog";
-  dialog.innerHTML = `<header class="sheet-header"><div><h2>${row ? "编辑日程" : "新增日程"}</h2></div><button type="button" class="icon-btn" data-action="agenda-close" aria-label="关闭日程编辑器">${icon("close")}</button></header><form id="agenda-form" data-id="${esc(row?.id || "")}"><div class="sheet-content agenda-form"><div class="form-grid"><label class="full">标题 *<input name="title" required maxlength="120" value="${esc(row?.title || "")}" placeholder="例如：模拟面试 / 梳理项目经历"></label><label>日期与时间 *<input name="startsAt" type="datetime-local" required value="${esc(agendaLocalDateTime(start))}"></label><label>类型<select name="type"><option value="general" ${!row || row.type === "general" ? "selected" : ""}>普通日程</option><option value="training" ${row?.type === "training" ? "selected" : ""}>训练 · 可直达训练室</option><option value="interview-prep" ${row?.type === "interview-prep" ? "selected" : ""}>面试准备 / 约定</option><option value="interview" ${row?.type === "interview" ? "selected" : ""}>面试</option></select></label></div><div class="agenda-links"><h3>关联档案 <small>可选</small></h3><div class="form-grid"><label>单位<select name="companyId">${opts(state.companies, row?.companyId, "name", "不关联单位")}</select></label><label>面试<select name="interviewId"><option value="">不关联面试</option>${state.interviews.map((item) => `<option value="${esc(item.id)}" ${item.id === row?.interviewId ? "selected" : ""}>${esc(companyName(item.companyId))} · ${esc(item.round || "面试")} · ${esc(fmtDate(item.scheduledAt || item.createdAt, true))}</option>`).join("")}</select></label><label>知识库类型<select name="knowledgeKind"><option value="">不关联知识库</option>${[["questions", "面试题库"], ["scripts", "介绍稿"], ["contentCards", "内容卡片"]].map(([key, label]) => `<option value="${key}" ${row?.knowledgeKind === key ? "selected" : ""}>${label}</option>`).join("")}</select></label><label>知识库内容<select name="knowledgeId">${agendaKnowledgeOptions(row?.knowledgeKind, row?.knowledgeId)}</select></label></div></div><label>备注<textarea name="notes" rows="3" maxlength="2000" placeholder="地点、准备事项或想提醒自己的话…">${esc(row?.notes || "")}</textarea></label></div><footer class="sheet-footer"><span class="auto-status">保存在当前本地档案</span>${row ? btn("删除", "agenda-delete", "small danger", `data-id="${esc(row.id)}"`) : ""}<button type="button" class="btn secondary" data-action="agenda-close">取消</button><button type="submit" class="btn">保存日程</button></footer></form>`;
+  dialog.innerHTML = withDisplayLabels(() => `<header class="sheet-header"><div><h2>${row ? uiText("编辑日程") : uiText("新增日程")}</h2></div><button type="button" class="icon-btn" data-action="agenda-close" aria-label="${uiText("关闭日程编辑器")}">${icon("close")}</button></header><form id="agenda-form" data-id="${esc(row?.id || "")}"><div class="sheet-content agenda-form"><div class="form-grid"><label class="full">${uiText("标题 *")}<input name="title" required maxlength="120" value="${esc(row?.title || "")}" placeholder="${uiText("例如：模拟面试 / 梳理项目经历")}"></label><label>${uiText("日期与时间 *")}<input name="startsAt" type="datetime-local" required value="${esc(agendaLocalDateTime(start))}"></label><label>${uiText("类型")}<select name="type"><option value="general" ${!row || row.type === "general" ? "selected" : ""}>${uiText("普通日程")}</option><option value="training" ${row?.type === "training" ? "selected" : ""}>${uiText("训练 · 可直达训练室")}</option><option value="interview-prep" ${row?.type === "interview-prep" ? "selected" : ""}>${uiText("面试准备 / 约定")}</option><option value="interview" ${row?.type === "interview" ? "selected" : ""}>${uiText("面试")}</option></select></label></div><div class="agenda-links"><h3>${uiText("关联档案")} <small>${uiText("可选")}</small></h3><div class="form-grid"><label>${uiText("单位")}<select name="companyId">${opts(state.companies, row?.companyId, "name", uiText("不关联单位"))}</select></label><label>${uiText("面试")}<select name="interviewId"><option value="">${uiText("不关联面试")}</option>${state.interviews.map((item) => `<option value="${esc(item.id)}" ${item.id === row?.interviewId ? "selected" : ""}>${esc(companyName(item.companyId))} · ${esc(item.round || uiText("面试"))} · ${esc(fmtDate(item.scheduledAt || item.createdAt, true))}</option>`).join("")}</select></label><label>${uiText("知识库类型")}<select name="knowledgeKind"><option value="">${uiText("不关联知识库")}</option>${[["questions", uiText("面试题库")], ["scripts", uiText("介绍稿")], ["contentCards", uiText("内容卡片")]].map(([key, label]) => `<option value="${key}" ${row?.knowledgeKind === key ? "selected" : ""}>${label}</option>`).join("")}</select></label><label>${uiText("知识库内容")}<select name="knowledgeId">${agendaKnowledgeOptions(row?.knowledgeKind, row?.knowledgeId)}</select></label></div></div><label>${uiText("备注")}<textarea name="notes" rows="3" maxlength="2000" placeholder="${uiText("地点、准备事项或想提醒自己的话…")}">${esc(row?.notes || "")}</textarea></label></div><footer class="sheet-footer"><span class="auto-status">${uiText("保存在当前本地档案")}</span>${row ? btn(uiText("删除"), "agenda-delete", "small danger", `data-id="${esc(row.id)}"`) : ""}<button type="button" class="btn secondary" data-action="agenda-close">${uiText("取消")}</button><button type="submit" class="btn">${uiText("保存日程")}</button></footer></form>`);
   document.body.append(dialog);
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeAgendaDialog(); });
   showUiDialog(dialog, '[name="title"]');
@@ -823,20 +874,24 @@ async function saveAgenda(form) {
   const title = String(data.get("title") || "").trim();
   const local = String(data.get("startsAt") || "");
   const startsAt = new Date(local);
-  if (!title || !Number.isFinite(startsAt.getTime()) || !/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(local)) throw new Error("请填写日程标题和有效日期时间。");
+  if (!title || !Number.isFinite(startsAt.getTime()) || !/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(local)) throw new Error(uiText("请填写日程标题和有效日期时间。"));
   const type = String(data.get("type") || "general");
-  if (!["general", "training", "interview-prep", "interview"].includes(type)) throw new Error("日程类型无效。");
+  if (!["general", "training", "interview-prep", "interview"].includes(type)) throw new Error(uiText("日程类型无效。"));
   const companyId = String(data.get("companyId") || "");
   const interviewId = String(data.get("interviewId") || "");
   const knowledgeKind = String(data.get("knowledgeKind") || "");
   const knowledgeId = knowledgeKind ? String(data.get("knowledgeId") || "") : "";
-  if (knowledgeKind && !knowledgeId) throw new Error("选择知识库类型后，请选择具体内容；不需要关联时选「不关联知识库」。");
+  if (knowledgeKind && !knowledgeId) throw new Error(uiText("选择知识库类型后，请选择具体内容；不需要关联时选「不关联知识库」。"));
   const interview = get("interviews", interviewId);
   const company = get("companies", companyId);
   const knowledge = knowledgeKind && knowledgeId ? get(knowledgeKind, knowledgeId) : null;
   const id = form.dataset.id;
   const row = (state.scheduleItems || []).find((item) => item.id === id);
-  const patch = { title, startsAt: startsAt.toISOString(), type, completed: row?.completed === true, notes: String(data.get("notes") || "").trim(),
+  const demoItem = row && activeWorkspace === "demo" && inEnglish();
+  const originalText = (key, value) => demoItem && form.elements[key].value === form.elements[key].defaultValue
+    ? row[key] ?? "" : value;
+  const patch = { title:originalText("title",title), startsAt: startsAt.toISOString(), type, completed: row?.completed === true,
+    notes:originalText("notes",String(data.get("notes") || "").trim()),
     companyId, companyName: company?.name || "", interviewId, interviewTitle: interview ? `${companyName(interview.companyId)} · ${interview.round || "面试"}` : "",
     knowledgeKind, knowledgeId, knowledgeTitle: knowledge?.title || knowledge?.text || "" };
   const candidate = structuredClone(state);
@@ -860,7 +915,7 @@ async function saveAgenda(form) {
     view.agendaScrollTarget = view.agendaDate;
     closeAgendaDialog();
     render();
-    toast(index < 0 ? "日程已添加。" : "日程已更新。");
+    toast(index < 0 ? uiText("日程已添加。") : uiText("日程已更新。"));
   } finally {
     endWorkspaceTask(task);
     const submit = form.querySelector('button[type="submit"]');
@@ -869,16 +924,16 @@ async function saveAgenda(form) {
 }
 async function setAgendaCompleted(input) {
   const source = input.dataset.source;
-  if (!["schedule", "interview"].includes(source)) throw new Error("日程来源无效。");
+  if (!["schedule", "interview"].includes(source)) throw new Error(uiText("日程来源无效。"));
   const collection = source === "interview" ? "interviews" : "scheduleItems";
   const id = input.dataset.id;
   const current = get(collection, id);
-  if (!current) throw new Error("这条日程已不存在，请刷新后重试。");
-  if (source === "interview" && current.status === "已取消") throw new Error("已取消的面试不能标记完成。");
+  if (!current) throw new Error(uiText("这条日程已不存在，请刷新后重试。"));
+  if (source === "interview" && current.status === "已取消") throw new Error(uiText("已取消的面试不能标记完成。"));
   const completed = input.checked;
   if (source === "interview" && !completed) {
     input.checked = true;
-    toast("面试完成状态请在面试档案中修改。");
+    toast(uiText("面试完成状态请在面试档案中修改。"));
     return;
   }
   const candidate = structuredClone(state);
@@ -897,7 +952,7 @@ async function setAgendaCompleted(input) {
     state = candidate;
     saveError = false;
     render();
-    toast(completed ? "已标记完成。" : "已取消完成标记。");
+    toast(completed ? uiText("已标记完成。") : uiText("已取消完成标记。"));
   } catch (error) {
     input.checked = !completed;
     throw error;
@@ -907,7 +962,7 @@ async function setAgendaCompleted(input) {
 }
 function sessionRow(s) {
   const rating = s.ratingPercent ?? (s.rating == null ? null : Number(s.rating) * 20);
-  return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="sessions" data-id="${esc(s.id)}">${esc(s.title || "面试训练")}</button><br><small>${fmtDate(s.createdAt, true)} · ${fmtSeconds(s.duration || 0)} · 自评 ${esc(rating ?? "未评")}/100</small></div>${badge(s.attachmentIds?.length ? "含录音" : "已完成")}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="sessions" data-id="${esc(s.id)}" aria-label="删除 ${esc(s.title || "训练记录")}" title="删除"`)}</div>`;
+  return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="sessions" data-id="${esc(s.id)}">${esc((["模拟面试","项目介绍训练","自我介绍训练"].includes(s.title) ? uiText(s.title) : s.title) || uiText("面试训练"))}</button><br><small>${uiText("{0} · {1} · 自评 {2}/100", fmtDate(s.createdAt, true), fmtSeconds(s.duration || 0), esc(rating ?? uiText("未评")))}</small></div>${badge(s.attachmentIds?.length ? uiText("含录音") : uiText("已完成"))}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="sessions" data-id="${esc(s.id)}" aria-label="${uiText("删除 {0}", esc((["模拟面试","项目介绍训练","自我介绍训练"].includes(s.title) ? uiText(s.title) : s.title) || uiText("训练记录")))}" title="${uiText("删除")}"`)}</div>`;
 }
 document.addEventListener("toggle", (event) => {
   if (event.target.matches?.("[data-knowledge-guide]") && event.target.isConnected) {
@@ -933,13 +988,13 @@ function knowledge() {
     (!view.category || category(row) === view.category));
   const categories = [...new Set(rows.map(category).filter(Boolean))];
   const action = cards ? "new-content-card" : scripts ? "new-script" : "new-question";
-  const label = cards ? "新增内容卡片" : scripts ? "新增介绍稿" : "新增问题";
-  const tabs = [["questions", "面试题库"], ["scripts", "自我 / 项目介绍"], ["contentCards", "内容卡片"]];
+  const label = cards ? uiText("新增内容卡片") : scripts ? uiText("新增介绍稿") : uiText("新增问题");
+  const tabs = [["questions", uiText("面试题库")], ["scripts", uiText("自我 / 项目介绍")], ["contentCards", uiText("内容卡片")]];
   const list = cards
-    ? `<div class="content-card-library">${filtered.map((row) => `<article class="content-card-tile">${rowSelect("contentCards", row)}<button type="button" class="row-title content-card-title" data-action="edit" data-kind="contentCards" data-id="${esc(row.id)}">${esc(row.title)}</button><div class="badges">${badge(row.category || "未分类", "neutral")}${row.variant ? badge(row.variant, "neutral") : ""}${(row.tags || []).map((tag) => badge(tag, "neutral")).join("")}</div><p class="content-card-preview">${esc(row.content || "尚未填写内容")}</p><div class="button-row">${btn("编辑卡片", "edit", "small secondary", `data-kind="contentCards" data-id="${esc(row.id)}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="contentCards" data-id="${esc(row.id)}" aria-label="删除 ${esc(row.title)}" title="删除"`)}</div></article>`).join("")}</div>`
-    : `<div class="list-panel">${filtered.map((row) => `<div class="row">${rowSelect(collection, row)}${collection === "questions" ? `<select class="knowledge-difficulty" data-question-difficulty="${esc(row.id)}" aria-label="${esc(row.text)}的难度"><option value="">${row.difficulty && !QUESTION_DIFFICULTIES.includes(row.difficulty) ? "旧难度待确认" : "选择难度"}</option>${QUESTION_DIFFICULTIES.map((level) => `<option value="${level}" ${row.difficulty === level ? "selected" : ""}>${level}</option>`).join("")}</select>` : ""}<div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="${collection}" data-id="${esc(row.id)}">${esc(row.title || row.text)}</button><div class="badges">${badge(category(row) || "未分类", "neutral")}${!scripts && row.history?.length ? badge(`${row.history.length + 1} 个版本`) : ""}${row.composition?.length ? badge(`${row.composition.length} 段拼接`) : ""}</div><p class="trace">${esc((row.content || row.answer || "尚未填写回答").slice(0, 110))}${(row.content || row.answer || "").length > 110 ? "…" : ""}</p></div><div class="knowledge-tags">${(row.tags || []).map((tag) => badge(tag, "neutral")).join("")}</div><div class="knowledge-row-actions">${btn(icon("play"), "practice", "small secondary", `data-kind="${collection}" data-id="${esc(row.id)}" aria-label="训练 ${esc(row.title || row.text)}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="${collection}" data-id="${esc(row.id)}" aria-label="删除 ${esc(row.title || row.text)}" title="删除"`)}</div></div>`).join("")}</div>`;
-  return '<section class="knowledge-page">' + pageHead("知识库", "整理问题、介绍稿与可复用的内容卡片，自由拼接不同版本的表达。") + `<div class="page-quick-actions">${btn(icon("plus") + "新增", action, "", `aria-label="${label}"`)}${quickImport(collection === "scripts" ? "introductions" : collection === "contentCards" ? "cards" : "questions")}${cards ? helpTip("把开场、经历、收尾分别存成卡片，也可以标注短版、长版。在问题或介绍稿编辑页中，拖入卡片或点击添加，再调整顺序。", "内容卡片说明") : ""}</div>` +
-    `<div class="tabs" role="group" aria-label="知识库类型">${tabs.map(([key, name]) => `<button data-action="knowledge-tab" data-tab="${key}" aria-pressed="${collection === key}" class="${collection === key ? "active" : ""}">${name} <small>${(state[key] || []).length}</small></button>`).join("")}</div>${cards ? cardTagBar(rows, tagOrder, selectedTag, "library", esc) : ""}${collection === "questions" ? knowledgeGuideMarkup({ open: view.guideExpanded, icon, helpTip }) : ""}<div class="toolbar"><div class="field-search">${icon("search")}<input id="knowledge-search" placeholder="${cards ? "搜索卡片、内容、版本、标签…" : "搜索问题、回答、标签…"}" value="${esc(view.search)}" aria-label="搜索知识库"></div><select id="knowledge-category" aria-label="按类别筛选"><option value="">全部类别</option>${categories.map((name) => `<option ${view.category === name ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></div>${bulkToolbar(collection, filtered)}${filtered.length ? list : collection === "questions" && guideEmpty && !view.search ? "" : empty(view.search ? "没有找到匹配内容" : cards ? "把常用表达拆成可复用的片段" : "先留下一份属于您的底稿", view.search ? "试试其他关键词，或切换类别。" : cards ? "例如开场短版、项目经历长版、收尾。建立后可在回答或介绍稿中自由拼接。" : "添加常见问题、自我介绍或项目介绍，再用内容卡片拼接表达。", action, label)}</section>`;
+    ? `<div class="content-card-library">${filtered.map((row) => `<article class="content-card-tile">${rowSelect("contentCards", row)}<button type="button" class="row-title content-card-title" data-action="edit" data-kind="contentCards" data-id="${esc(row.id)}">${esc(row.title)}</button><div class="badges">${badge(categoryLabel(row.category) || uiText("未分类"), "neutral")}${row.variant ? badge(row.variant, "neutral") : ""}${(row.tags || []).map((tag) => badge(tag, "neutral")).join("")}</div><p class="content-card-preview">${esc(row.content || uiText("尚未填写内容"))}</p><div class="button-row">${btn(uiText("编辑卡片"), "edit", "small secondary", `data-kind="contentCards" data-id="${esc(row.id)}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="contentCards" data-id="${esc(row.id)}" aria-label="${uiText("删除 {0}", esc(row.title))}" title="${uiText("删除")}"`)}</div></article>`).join("")}</div>`
+    : `<div class="list-panel">${filtered.map((row) => `<div class="row">${rowSelect(collection, row)}${collection === "questions" ? `<select class="knowledge-difficulty" data-question-difficulty="${esc(row.id)}" aria-label="${uiText("{0}的难度", esc(row.text))}"><option value="">${row.difficulty && !QUESTION_DIFFICULTIES.includes(row.difficulty) ? uiText("旧难度待确认") : uiText("选择难度")}</option>${QUESTION_DIFFICULTIES.map((level) => `<option value="${level}" ${row.difficulty === level ? "selected" : ""}>${uiText(level)}</option>`).join("")}</select>` : ""}<div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="${collection}" data-id="${esc(row.id)}">${esc(row.title || row.text)}</button><div class="badges">${badge((scripts ? uiText(category(row)) : categoryLabel(category(row))) || uiText("未分类"), "neutral")}${!scripts && row.history?.length ? badge(uiText("{0} 个版本", row.history.length + 1)) : ""}${row.composition?.length ? badge(uiText("{0} 段拼接", row.composition.length)) : ""}</div><p class="trace">${esc((row.content || row.answer || uiText("尚未填写回答")).slice(0, 110))}${(row.content || row.answer || "").length > 110 ? "…" : ""}</p></div><div class="knowledge-tags">${(row.tags || []).map((tag) => badge(tag, "neutral")).join("")}</div><div class="knowledge-row-actions">${btn(icon("play"), "practice", "small secondary", `data-kind="${collection}" data-id="${esc(row.id)}" aria-label="${uiText("训练 {0}", esc(row.title || row.text))}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="${collection}" data-id="${esc(row.id)}" aria-label="${uiText("删除 {0}", esc(row.title || row.text))}" title="${uiText("删除")}"`)}</div></div>`).join("")}</div>`;
+  return '<section class="knowledge-page">' + pageHead(uiText("知识库"), uiText("整理问题、介绍稿与可复用的内容卡片，自由拼接不同版本的表达。")) + `<div class="page-quick-actions">${btn(icon("plus") + uiText("新增"), action, "", `aria-label="${label}"`)}${quickImport(collection === "scripts" ? "introductions" : collection === "contentCards" ? "cards" : "questions")}${cards ? helpTip(uiText("把开场、经历、收尾分别存成卡片，也可以标注短版、长版。在问题或介绍稿编辑页中，拖入卡片或点击添加，再调整顺序。"), uiText("内容卡片说明")) : ""}</div>` +
+    `<div class="tabs" role="group" aria-label="${uiText("知识库类型")}">${tabs.map(([key, name]) => `<button data-action="knowledge-tab" data-tab="${key}" aria-pressed="${collection === key}" class="${collection === key ? "active" : ""}">${name} <small>${(state[key] || []).length}</small></button>`).join("")}</div>${cards ? cardTagBar(rows, tagOrder, selectedTag, "library", esc) : ""}${collection === "questions" ? knowledgeGuideMarkup({ open: view.guideExpanded, icon, helpTip }) : ""}<div class="toolbar"><div class="field-search">${icon("search")}<input id="knowledge-search" placeholder="${cards ? uiText("搜索卡片、内容、版本、标签…") : uiText("搜索问题、回答、标签…")}" value="${esc(view.search)}" aria-label="${uiText("搜索知识库")}"></div><select id="knowledge-category" aria-label="${uiText("按类别筛选")}"><option value="">${uiText("全部类别")}</option>${categories.map((name) => `<option value="${esc(name)}" ${view.category === name ? "selected" : ""}>${esc(scripts ? uiText(name) : categoryLabel(name))}</option>`).join("")}</select></div>${bulkToolbar(collection, filtered)}${filtered.length ? list : collection === "questions" && guideEmpty && !view.search ? "" : empty(view.search ? uiText("没有找到匹配内容") : cards ? uiText("把常用表达拆成可复用的片段") : uiText("先留下一份属于您的底稿"), view.search ? uiText("试试其他关键词，或切换类别。") : cards ? uiText("例如开场短版、项目经历长版、收尾。建立后可在回答或介绍稿中自由拼接。") : uiText("添加常见问题、自我介绍或项目介绍，再用内容卡片拼接表达。"), action, label)}</section>`;
 }
 
 function companies() {
@@ -953,8 +1008,8 @@ function companies() {
     const intent = (job) => opportunityIntentValues(job, scoreJob(job, get("companies", job.companyId), state.settings)).personal;
     return intent(b) - intent(a);
   });
-  const importActions = `<div class="page-quick-actions job-import-actions">${btn(icon("plus") + "新增", "new-job", "", 'aria-label="新增岗位"')}${quickImport("jobs")}</div>`;
-  return `<section class="jobs-page">${pageHead("岗位档案", "以岗位为中心记录职位、公司、材料与进展。")}${importActions}<div class="toolbar job-toolbar"><div class="field-search">${icon("search")}<input id="company-search" placeholder="搜索岗位、公司或标签…" value="${esc(view.search)}" aria-label="搜索岗位档案"></div><select id="job-tag-filter" aria-label="按岗位标签筛选"><option value="">全部标签</option>${allTags.map((tag) => `<option value="${esc(tag)}" ${view.jobTag === tag ? "selected" : ""}>${esc(tag)}</option>`).join("")}</select></div>${bulkToolbar("jobs", rows)}<div class="opportunity-grid">${rows.map((job) => opportunityCard(job, get("companies", job.companyId), { ...editorContext(false), selectCard: (row) => rowSelect("jobs", row) })).join("") || empty("先添加一个岗位", "可以手动新建，或用 AI 整理模板把招聘资料转换成 JSON 导入。", "new-job", "新增岗位")}</div></section>`;
+  const importActions = `<div class="page-quick-actions job-import-actions">${btn(icon("plus") + uiText("新增"), "new-job", "", `aria-label="${uiText("新增岗位")}"`)}${quickImport("jobs")}</div>`;
+  return `<section class="jobs-page">${pageHead(uiText("岗位档案"), uiText("以岗位为中心记录职位、公司、材料与进展。"))}${importActions}<div class="toolbar job-toolbar"><div class="field-search">${icon("search")}<input id="company-search" placeholder="${uiText("搜索岗位、公司或标签…")}" value="${esc(view.search)}" aria-label="${uiText("搜索岗位档案")}"></div><select id="job-tag-filter" aria-label="${uiText("按岗位标签筛选")}"><option value="">${uiText("全部标签")}</option>${allTags.map((tag) => `<option value="${esc(tag)}" ${view.jobTag === tag ? "selected" : ""}>${esc(tag)}</option>`).join("")}</select></div>${bulkToolbar("jobs", rows)}<div class="opportunity-grid">${rows.map((job) => opportunityCard(job, get("companies", job.companyId), { ...editorContext(false), selectCard: (row) => rowSelect("jobs", row) })).join("") || empty(uiText("先添加一个岗位"), uiText("可以手动新建，或用 AI 整理模板把招聘资料转换成 JSON 导入。"), "new-job", uiText("新增岗位"))}</div></section>`;
 }
 function interviews() {
   const rows = state.interviews
@@ -966,10 +1021,10 @@ function interviews() {
     );
   return (
     pageHead(
-      "面试档案",
-      "按单位和岗位记录面试，企业反馈与考公自评区分保存。",
+      uiText("面试档案"),
+      uiText("按单位和岗位记录面试，企业反馈与考公自评区分保存。"),
     ) +
-    `<div class="toolbar"><select id="interview-company" aria-label="筛选面试单位">${opts(state.companies, view.company, "name", "全部单位")}</select><span class="muted">共 ${rows.length} 场面试</span></div><div class="page-quick-actions">${btn(icon("plus") + "新增", "new-interview", "archive-gold", 'aria-label="新增面试档案"')}${quickImport("interviews")}</div>${bulkToolbar("interviews", rows)}${rows.length ? `<div class="list-panel">${rows.map((i) => `<div class="row">${rowSelect("interviews", i)}<div class="date-block"><b>${new Date(i.scheduledAt || i.createdAt).getDate()}</b><small>${new Date(i.scheduledAt || i.createdAt).getMonth() + 1} 月</small></div><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="interviews" data-id="${esc(i.id)}">${esc(companyName(i.companyId))} · ${esc(i.round || "面试")}</button><p class="trace">${esc(jobName(i.jobId))} · ${fmtDate(i.scheduledAt, true)} · ${esc(i.format || "未设置形式")}</p><div class="badges">${badge(i.status === "待确认" ? "旧记录待确认" : i.status || "已完成", i.status === "已完成" ? "neutral" : "")}${badge(`${i.questions?.length || 0} 个现场问题`, "neutral")}${i.attachmentIds?.length ? badge("含附件") : ""}</div></div>${btn("编辑", "edit", "small secondary", `data-kind="interviews" data-id="${esc(i.id)}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="interviews" data-id="${esc(i.id)}" aria-label="删除 ${esc(i.round || "面试档案")}" title="删除"`)}</div>`).join("")}</div>` : empty("把面试留在档案里", "关联单位和岗位，记录每轮问题、现场回答与反馈。已完成的面试也可以随时补录。", "new-interview", "记录面试")}`
+    `<div class="toolbar"><select id="interview-company" aria-label="${uiText("筛选面试单位")}">${opts(state.companies, view.company, "name", uiText("全部单位"))}</select><span class="muted">${uiText("共 {0} 场面试", rows.length)}</span></div><div class="page-quick-actions">${btn(icon("plus") + uiText("新增"), "new-interview", "archive-gold", `aria-label="${uiText("新增面试档案")}"`)}${quickImport("interviews")}</div>${bulkToolbar("interviews", rows)}${rows.length ? `<div class="list-panel">${rows.map((i) => `<div class="row">${rowSelect("interviews", i)}<div class="date-block"><b>${new Date(i.scheduledAt || i.createdAt).getDate()}</b><small>${(inEnglish()?new Date(i.scheduledAt || i.createdAt).toLocaleString("en",{month:"short"}):uiText("{0} 月",new Date(i.scheduledAt || i.createdAt).getMonth()+1))}</small></div><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="interviews" data-id="${esc(i.id)}">${esc(companyName(i.companyId))} · ${esc(i.round || uiText("面试"))}</button><p class="trace">${esc(jobName(i.jobId))} · ${fmtDate(i.scheduledAt, true)} · ${esc(uiText(i.format) || uiText("未设置形式"))}</p><div class="badges">${badge(i.status === "待确认" ? uiText("旧记录待确认") : uiText(i.status || "已完成"), i.status === "已完成" ? "neutral" : "")}${badge(uiText("{0} 个现场问题", i.questions?.length || 0), "neutral")}${i.attachmentIds?.length ? badge(uiText("含附件")) : ""}</div></div>${btn(uiText("编辑"), "edit", "small secondary", `data-kind="interviews" data-id="${esc(i.id)}"`)}${btn(icon("trash"), "trash-list-record", "small danger", `data-kind="interviews" data-id="${esc(i.id)}" aria-label="${uiText("删除 {0}", esc(i.round || uiText("面试档案")))}" title="${uiText("删除")}"`)}</div>`).join("")}</div>` : empty(uiText("把面试留在档案里"), uiText("关联单位和岗位，记录每轮问题、现场回答与反馈。已完成的面试也可以随时补录。"), "new-interview", uiText("记录面试"))}`
   );
 }
 function training() {
@@ -979,32 +1034,32 @@ function training() {
   const current = get("questions", train.questionId);
   const script = get("scripts", train.scriptId);
   const prompt = train.mode === "questions"
-    ? current?.text || "选择本次训练范围，再抽一道题。"
-    : script?.title || `选择一份${train.mode === "self" ? "自我" : "项目"}介绍稿，或直接开始表达。`;
+    ? current?.text || uiText("选择本次训练范围，再抽一道题。")
+    : script?.title || uiText("选择一份{0}介绍稿，或直接开始表达。", train.mode === "self" ? uiText("自我") : uiText("项目"));
   const draft = train.mode === "questions" ? current?.answer : script?.content;
   const jobs = state.jobs.filter((job) => !train.companyId || job.companyId === train.companyId);
   const tags = [...new Set(state.questions.flatMap((question) => question.tags || []).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-CN"));
   const locked = trainingLocked() ? "disabled" : "";
-  return pageHead("训练室", "选好目标，开始训练，结束后记录反馈。") +
-    `<div class="training-layout"><section class="training-stage"><div class="tabs" role="group" aria-label="训练方式">${[["questions", "模拟面试"], ["self", "自我介绍"], ["project", "项目介绍"]].map(([mode, label]) => `<button data-action="train-mode" data-mode="${mode}" aria-pressed="${train.mode === mode}" class="${train.mode === mode ? "active" : ""}">${label}</button>`).join("")}</div>
-      ${publicTraining ? `<p class="training-context">${esc(trackLabel(targetJob, targetOrganization))} · ${esc(targetJob?.interviewFormat || "按自定题型训练")} · 本次复盘为自评</p>` : ""}
-      <div class="timer" id="timer" role="timer" aria-label="训练计时">00:00</div>
-      <div class="timer-label" id="timer-label">${train.countdown ? "倒计时" : "正计时"} · 专注本次表达</div>
-      <progress class="timer-progress" id="timer-progress" max="1" value="0" aria-label="目标时长进度"></progress>
+  return pageHead(uiText("训练室"), uiText("选好目标，开始训练，结束后记录反馈。")) +
+    `<div class="training-layout"><section class="training-stage"><div class="tabs" role="group" aria-label="${uiText("训练方式")}">${[["questions", uiText("模拟面试")], ["self", uiText("自我介绍")], ["project", uiText("项目介绍")]].map(([mode, label]) => `<button data-action="train-mode" data-mode="${mode}" aria-pressed="${train.mode === mode}" class="${train.mode === mode ? "active" : ""}">${label}</button>`).join("")}</div>
+      ${publicTraining ? `<p class="training-context">${uiText("{0} · {1} · 本次复盘为自评", esc(trackLabel(targetJob, targetOrganization)), esc(targetJob?.interviewFormat || uiText("按自定题型训练")))}</p>` : ""}
+      <div class="timer" id="timer" role="timer" aria-label="${uiText("训练计时")}">00:00</div>
+      <div class="timer-label" id="timer-label">${uiText("{0} · 专注本次表达", train.countdown ? uiText("倒计时") : uiText("正计时"))}</div>
+      <progress class="timer-progress" id="timer-progress" max="1" value="0" aria-label="${uiText("目标时长进度")}"></progress>
       <div class="training-question">${esc(prompt)}</div>
-      ${train.mode === "questions" && current ? `<div class="badges" style="margin-bottom:20px">${badge(current.category || "未分类")}${current.difficulty ? badge(current.difficulty, "neutral") : ""}${badge(`第 ${train.index + 1} / ${Math.max(1, train.queue.length)} 题`, "neutral")}</div>` : ""}
-      <section class="training-draft"><h2>您的表达底稿</h2><p class="details-copy">${esc(draft || (train.mode === "questions" ? "选择题目后，这里会显示知识库中关联的答案。" : "选择介绍稿后，这里会显示关联的自我介绍或项目介绍。"))}</p></section>
-      <div class="button-row">${btn(icon(train.running ? "pause" : "play") + (train.running ? "暂停训练" : train.elapsed ? "继续训练" : "开始训练"), "timer-toggle")}${btn(icon("check") + "完成复盘", "finish-training", "secondary")}${train.mode === "questions" ? btn(icon("shuffle") + "下一题", "draw-question", "secondary") : ""}</div>
-      <div class="training-controls">${btn(icon("mic") + (train.recording ? "停止录音" : "本地录音"), "record", "small secondary")}${btn(icon("refresh") + "重置计时", "timer-reset", "small secondary")}</div>
-      <p class="train-hint">${train.recording ? '<span class="record-dot recording-active"></span>正在本地录音' : "专注表达，结束后再复盘。"}</p>${attachmentsHTML(train.attachmentIds)}</section>
-      <aside class="training-side" aria-label="训练配置"><div class="training-config-block"><details class="panel train-config" ${train.configOpen ? "open" : ""}><summary><h2>本次训练</h2></summary><div class="form-stack">
-      <label>目标单位<select id="train-company" ${locked}>${opts(state.companies, train.companyId, "name", "通用训练")}</select></label>
-      <label>目标岗位<select id="train-job" ${locked}>${opts(jobs, train.jobId, "title", "不限岗位")}</select></label>
-      ${train.mode === "questions" ? `<label>训练类别<select id="train-category" ${locked}><option value="">全部类别</option>${TRAINING_MODULES.map((category) => `<option value="${esc(category)}" ${train.category === category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></label>
-      <label>训练难度<select id="train-difficulty" ${locked}><option value="">全部难度</option>${QUESTION_DIFFICULTIES.map((difficulty) => `<option value="${difficulty}" ${train.difficulty === difficulty ? "selected" : ""}>${difficulty}</option>`).join("")}</select></label>
-      <details class="train-tag-filter" ${train.tagsOpen ? "open" : ""}><summary>训练标签（可多选）${train.tags.length ? ` · 已选 ${train.tags.length}` : ""}</summary><div>${tags.map((tag) => `<label><input type="checkbox" data-train-tag="${esc(tag)}" ${locked} ${train.tags.includes(tag) ? "checked" : ""}>${esc(tag)}</label>`).join("") || '<span class="trace">题库中暂无标签</span>'}</div></details>` : `<label>使用底稿<select id="train-script" ${locked}>${opts(state.scripts.filter((item) => item.type === (train.mode === "self" ? "自我介绍" : "项目介绍")), train.scriptId, "title", "自由训练")}</select></label>`}
-      <div class="form-grid"><label>计时方式<select id="train-clock" ${locked}><option value="up" ${!train.countdown ? "selected" : ""}>正计时</option><option value="down" ${train.countdown ? "selected" : ""}>倒计时</option></select></label><label>目标时长（秒）<input id="train-target" ${locked} type="number" min="10" max="7200" value="${train.target}"></label></div></div></details><span class="training-config-help">${helpTip("训练开始后锁定目标范围，完成复盘后可调整。录音仅保存在此设备。", "训练与录音说明")}</span></div><p class="training-library-hint">${icon("book")}<span>训练室需要先准备好面试题库。您可以前往<a href="#/knowledge">知识库</a>，跟随新手指南，使用 AI 完成首轮训练并导入题目。</span></p></aside></div>
-      <section style="margin-top:32px"><div class="section-heading"><h2>训练记录</h2><span class="muted">${state.sessions.length} 次训练</span></div>${state.sessions.length ? `<div class="list-panel">${state.sessions.slice().reverse().slice(0, 12).map(sessionRow).join("")}</div>` : empty("还没有完成的训练", "完成一次训练，留下时长、问题、录音与自我反馈。", "", "", true)}</section>`;
+      ${train.mode === "questions" && current ? `<div class="badges" style="margin-bottom:20px">${badge(categoryLabel(current.category) || uiText("未分类"))}${current.difficulty ? badge(uiText(current.difficulty), "neutral") : ""}${badge(uiText("第 {0} / {1} 题", train.index + 1, Math.max(1, train.queue.length)), "neutral")}</div>` : ""}
+      <section class="training-draft"><h2>${uiText("您的表达底稿")}</h2><p class="details-copy">${esc(draft || (train.mode === "questions" ? uiText("选择题目后，这里会显示知识库中关联的答案。") : uiText("选择介绍稿后，这里会显示关联的自我介绍或项目介绍。")))}</p></section>
+      <div class="button-row">${btn(icon(train.running ? "pause" : "play") + (train.running ? uiText("暂停训练") : train.elapsed ? uiText("继续训练") : uiText("开始训练")), "timer-toggle")}${btn(icon("check") + uiText("完成复盘"), "finish-training", "secondary")}${train.mode === "questions" ? btn(icon("shuffle") + uiText("下一题"), "draw-question", "secondary") : ""}</div>
+      <div class="training-controls">${btn(icon("mic") + (train.recording ? uiText("停止录音") : uiText("本地录音")), "record", "small secondary")}${btn(icon("refresh") + uiText("重置计时"), "timer-reset", "small secondary")}</div>
+      <p class="train-hint">${train.recording ? `<span class="record-dot recording-active"></span>${uiText("正在本地录音")}` : uiText("专注表达，结束后再复盘。")}</p>${attachmentsHTML(train.attachmentIds)}</section>
+      <aside class="training-side" aria-label="${uiText("训练配置")}"><div class="training-config-block"><details class="panel train-config" ${train.configOpen ? "open" : ""}><summary><h2>${uiText("本次训练")}</h2></summary><div class="form-stack">
+      <label>${uiText("目标单位")}<select id="train-company" ${locked}>${opts(state.companies, train.companyId, "name", uiText("通用训练"))}</select></label>
+      <label>${uiText("目标岗位")}<select id="train-job" ${locked}>${opts(jobs, train.jobId, "title", uiText("不限岗位"))}</select></label>
+      ${train.mode === "questions" ? `<label>${uiText("训练类别")}<select id="train-category" ${locked}><option value="">${uiText("全部类别")}</option>${TRAINING_MODULES.map((category) => `<option value="${esc(category)}" ${train.category === category ? "selected" : ""}>${esc(uiText(category))}</option>`).join("")}</select></label>
+      <label>${uiText("训练难度")}<select id="train-difficulty" ${locked}><option value="">${uiText("全部难度")}</option>${QUESTION_DIFFICULTIES.map((difficulty) => `<option value="${difficulty}" ${train.difficulty === difficulty ? "selected" : ""}>${uiText(difficulty)}</option>`).join("")}</select></label>
+      <details class="train-tag-filter" ${train.tagsOpen ? "open" : ""}><summary>${uiText("训练标签（可多选）{0}", train.tags.length ? ` ${uiText("· 已选 {0}", train.tags.length)}` : "")}</summary><div>${tags.map((tag) => `<label><input type="checkbox" data-train-tag="${esc(tag)}" ${locked} ${train.tags.includes(tag) ? "checked" : ""}>${esc(tag)}</label>`).join("") || `<span class="trace">${uiText("题库中暂无标签")}</span>`}</div></details>` : `<label>${uiText("使用底稿")}<select id="train-script" ${locked}>${opts(state.scripts.filter((item) => item.type === (train.mode === "self" ? "自我介绍" : "项目介绍")), train.scriptId, "title", uiText("自由训练"))}</select></label>`}
+      <div class="form-grid"><label>${uiText("计时方式")}<select id="train-clock" ${locked}><option value="up" ${!train.countdown ? "selected" : ""}>${uiText("正计时")}</option><option value="down" ${train.countdown ? "selected" : ""}>${uiText("倒计时")}</option></select></label><label>${uiText("目标时长（秒）")}<input id="train-target" ${locked} type="number" min="10" max="7200" value="${train.target}"></label></div></div></details><span class="training-config-help">${helpTip(uiText("训练开始后锁定目标范围，完成复盘后可调整。录音仅保存在此设备。"), uiText("训练与录音说明"))}</span></div><p class="training-library-hint">${icon("book")}<span>${uiText("训练室需要先准备好面试题库。您可以前往")}${inEnglish() ? " " : ""}<a href="#/knowledge">${uiText("知识库")}</a>${inEnglish() ? " " : ""}${uiText("，跟随新手指南，使用 AI 完成首轮训练并导入题目。")}</span></p></aside></div>
+      <section style="margin-top:32px"><div class="section-heading"><h2>${uiText("训练记录")}</h2><span class="muted">${uiText("{0} 次训练", state.sessions.length)}</span></div>${state.sessions.length ? `<div class="list-panel">${state.sessions.slice().reverse().slice(0, 12).map(sessionRow).join("")}</div>` : empty(uiText("还没有完成的训练"), uiText("完成一次训练，留下时长、问题、录音与自我反馈。"), "", "", true)}</section>`;
 }
 function elapsed() {
   return (
@@ -1025,7 +1080,7 @@ function updateTimer() {
     train.elapsed = seconds;
     train.running = false;
     train.started = null;
-    toast("目标时长已到。慢慢收尾，再做一次复盘。");
+    toast(uiText("目标时长已到。慢慢收尾，再做一次复盘。"));
     render();
   }
 }
@@ -1065,7 +1120,7 @@ function questionPool() {
 function drawQuestion() {
   const pool = questionPool();
   if (!pool.length) {
-    toast("此范围还没有问题，请先在知识库添加。");
+    toast(uiText("此范围还没有问题，请先在知识库添加。"));
     return;
   }
   if (train.questionId && !train.answered.includes(train.questionId))
@@ -1145,22 +1200,19 @@ function analytics() {
   });
   const maxMinutes = Math.max(1, ...days.map((d) => d.n));
   return (
-    pageHead("成长分析", "查看训练时长、高频问题和岗位匹配记录。") +
-    `<div class="toolbar"><select id="analytics-company" aria-label="分析单位筛选">${opts(state.companies, view.company, "name", "全部单位")}</select><select id="analytics-job" aria-label="分析岗位筛选">${opts(
+    pageHead(uiText("成长分析"), uiText("查看训练时长、高频问题和岗位匹配记录。")) +
+    `<div class="toolbar"><select id="analytics-company" aria-label="${uiText("分析单位筛选")}">${opts(state.companies, view.company, "name", uiText("全部单位"))}</select><select id="analytics-job" aria-label="${uiText("分析岗位筛选")}">${opts(
       state.jobs.filter((j) => !view.company || j.companyId === view.company),
       view.job,
       "title",
-      "全部岗位",
-    )}</select><label style="font-size:12px">起始日期 <input id="analytics-since" type="date" value="${esc(view.since)}"></label></div><div class="analytics-help">${helpTip("机械统计基于保存的原始记录；关键词只做文本与同义词匹配，不代表能力评价。", "成长分析统计说明")}${btn("修改匹配规则", "go-settings", "small secondary")}</div><div class="stats"><div class="stat"><span>筛选范围内的训练</span><strong>${sessions.length}<small>次</small></strong></div><div class="stat"><span>训练时长</span><strong>${totalMinutes}<small>分钟</small></strong></div><div class="stat"><span>实际面试问题</span><strong>${actual.length}<small>次提问</small></strong></div><div class="stat"><span>题库关联命中率</span><strong>${actual.length ? Math.round((linked / actual.length) * 100) : "待统计"}<small>${actual.length ? "%" : "暂无记录"}</small></strong></div></div><div class="insight-grid"><section class="panel"><h2>实际问题出现频率</h2>${
-      frequencies
+      uiText("全部岗位"),
+    )}</select><label style="font-size:12px">${uiText("起始日期")} <input id="analytics-since" type="date" value="${esc(view.since)}"></label></div><div class="analytics-help">${helpTip(uiText("机械统计基于保存的原始记录；关键词只做文本与同义词匹配，不代表能力评价。"), uiText("成长分析统计说明"))}${btn(uiText("修改匹配规则"), "go-settings", "small secondary")}</div><div class="stats"><div class="stat"><span>${uiText("筛选范围内的训练")}</span><strong>${sessions.length}<small>${uiText("次")}</small></strong></div><div class="stat"><span>${uiText("训练时长")}</span><strong>${totalMinutes}<small>${uiText("分钟")}</small></strong></div><div class="stat"><span>${uiText("实际面试问题")}</span><strong>${actual.length}<small>${uiText("次提问")}</small></strong></div><div class="stat"><span>${uiText("题库关联命中率")}</span><strong>${actual.length ? Math.round((linked / actual.length) * 100) : uiText("待统计")}<small>${actual.length ? "%" : uiText("暂无记录")}</small></strong></div></div><div class="insight-grid"><section class="panel"><h2>${uiText("实际问题出现频率")}</h2>${frequencies
         .slice(0, 8)
         .map(
           (f) =>
-            `<div class="bar-row"><button type="button" class="row-title" data-action="trace" data-ids="${esc(JSON.stringify(f.records.map((r) => r.interviewId)))}" style="font-size:12px">${esc(f.text)}</button><div class="bar-track"><div class="bar-fill" style="width:${(f.count / Math.max(...frequencies.map((x) => x.count))) * 100}%"></div></div><span>${f.count} 次</span></div>`,
+            `<div class="bar-row"><button type="button" class="row-title" data-action="trace" data-ids="${esc(JSON.stringify(f.records.map((r) => r.interviewId)))}" style="font-size:12px">${esc(f.text)}</button><div class="bar-track"><div class="bar-fill" style="width:${(f.count / Math.max(...frequencies.map((x) => x.count))) * 100}%"></div></div><span>${uiText("{0} 次", f.count)}</span></div>`,
         )
-        .join("") || '<p class="muted">记录实际面试问题后，这里会出现频次。</p>'
-    }<p class="trace">相同题库 ID 合并计数；未入库问题按原文完全一致归组。点击问题追溯面试。命中率 = 已关联题库的问题次数 ÷ 实际提问总次数。</p></section><section class="panel"><h2>近七天的训练节奏</h2><div class="timeline">${days.map((d) => `<div class="timeline-day" title="${d.date.toLocaleDateString("zh-CN")} · ${Math.round(d.n)} 分钟"><small>${Math.round(d.n)}m</small><div class="timeline-bar" style="height:${(d.n / maxMinutes) * 95}px"></div><small>${d.date.getMonth() + 1}/${d.date.getDate()}</small></div>`).join("")}</div><p class="trace">仅统计已完成训练。${sessions.length ? btn("查看原始训练", "trace-sessions", "small secondary") : ""}</p></section><section class="panel"><h2>职位要求与准备覆盖</h2>${
-      keywords.length
+        .join("") || `<p class="muted">${uiText("记录实际面试问题后，这里会出现频次。")}</p>`}<p class="trace">${uiText("相同题库 ID 合并计数；未入库问题按原文完全一致归组。点击问题追溯面试。命中率 = 已关联题库的问题次数 ÷ 实际提问总次数。")}</p></section><section class="panel"><h2>${uiText("近七天的训练节奏")}</h2><div class="timeline">${days.map((d) => `<div class="timeline-day" title="${uiText("{0} · {1} 分钟", d.date.toLocaleDateString(languageTag()), Math.round(d.n))}"><small>${Math.round(d.n)}m</small><div class="timeline-bar" style="height:${(d.n / maxMinutes) * 95}px"></div><small>${d.date.getMonth() + 1}/${d.date.getDate()}</small></div>`).join("")}</div><p class="trace">${uiText("仅统计已完成训练。{0}", sessions.length ? btn(uiText("查看原始训练"), "trace-sessions", "small secondary") : "")}</p></section><section class="panel"><h2>${uiText("职位要求与准备覆盖")}</h2>${keywords.length
         ? jobs
             .map((j) => {
               const jdKeys = keywordCoverage(
@@ -1173,12 +1225,10 @@ function analytics() {
                 jdKeys,
                 state.settings.synonyms,
               );
-              return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="jobs" data-id="${esc(j.id)}">${esc(companyName(j.companyId))} · ${esc(j.title)}</button><p class="trace">材料关键词命中 ${jdKeys.length} 项；准备底稿覆盖 ${coverage.matched.length} 项 ${jdKeys.length ? `· ${coverage.percent}%` : "· 无适用关键词"}</p><div class="badges">${coverage.matched.map((k) => badge(k)).join("")}${coverage.missing.map((k) => badge("待覆盖 " + k, "red")).join("")}</div></div></div>`;
+              return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="jobs" data-id="${esc(j.id)}">${esc(companyName(j.companyId))} · ${esc(j.title)}</button><p class="trace">${uiText("材料关键词命中 {0} 项；准备底稿覆盖 {1} 项 {2}", jdKeys.length, coverage.matched.length, jdKeys.length ? `· ${coverage.percent}%` : uiText("· 无适用关键词"))}</p><div class="badges">${coverage.matched.map((k) => badge(k)).join("")}${coverage.missing.map((k) => badge(`${uiText("待覆盖")} ` + k, "red")).join("")}</div></div></div>`;
             })
-            .join("") || '<p class="muted">先添加岗位要求或招录材料。</p>'
-        : '<p class="muted">先在设置中定义岗位关键词与同义词。</p>'
-    }<p class="trace">先匹配岗位材料中的自定义关键词，再检查知识库回答与介绍稿中的文本覆盖。${btn("查看准备原文", "go-knowledge", "small secondary")}</p></section><section class="panel"><h2>问题关注点与复盘来源</h2>${
-      state.companies
+            .join("") || `<p class="muted">${uiText("先添加岗位要求或招录材料。")}</p>`
+        : `<p class="muted">${uiText("先在设置中定义岗位关键词与同义词。")}</p>`}<p class="trace">${uiText("先匹配岗位材料中的自定义关键词，再检查知识库回答与介绍稿中的文本覆盖。{0}", btn(uiText("查看准备原文"), "go-knowledge", "small secondary"))}</p></section><section class="panel"><h2>${uiText("问题关注点与复盘来源")}</h2>${state.companies
         .filter((c) => !view.company || c.id === view.company)
         .map((c) => {
           const evidence = rows.filter((i) => i.companyId === c.id);
@@ -1189,24 +1239,23 @@ function analytics() {
             keywords,
             state.settings.synonyms,
           );
-          return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="companies" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="trace">关注点（机械匹配）：${esc(focus.matched.join("、") || "暂无匹配")}</p><p class="trace">${organizationKind(c) === "public" ? "自评优势（非考官评价）" : "明确认可"}：${esc(
+          return `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="companies" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="trace">${uiText("关注点（机械匹配）：{0}", esc(focus.matched.join("、") || uiText("暂无匹配")))}</p><p class="trace">${organizationKind(c) === "public" ? uiText("自评优势（非考官评价）") : uiText("明确认可")}：${esc(
             evidence
               .map((i) => i.strengths)
               .filter(Boolean)
               .join("；") ||
               c.strengths ||
-              "暂无记录",
-          )}</p><p class="trace">${organizationKind(c) === "public" ? "自评待改进" : "明确指出的不足"}：${esc(
+              uiText("暂无记录"),
+          )}</p><p class="trace">${organizationKind(c) === "public" ? uiText("自评待改进") : uiText("明确指出的不足")}：${esc(
             evidence
               .map((i) => i.weaknesses)
               .filter(Boolean)
               .join("；") ||
               c.weaknesses ||
-              "暂无记录",
-          )}</p><div class="button-row">${evidence.length ? btn("追溯反馈原文", "trace", "small secondary", `data-ids="${esc(JSON.stringify(evidence.map((i) => i.id)))}"`) : ""}</div></div></div>`;
+              uiText("暂无记录"),
+          )}</p><div class="button-row">${evidence.length ? btn(uiText("追溯反馈原文"), "trace", "small secondary", `data-ids="${esc(JSON.stringify(evidence.map((i) => i.id)))}"`) : ""}</div></div></div>`;
         })
-        .join("") || '<p class="muted">完成面试复盘后，反馈会汇总在这里。</p>'
-    }<p class="trace">企业评价引用已记录的明确反馈；考公栏目引用个人复盘或注明来源的信息，不推断考官评价。</p></section></div>`
+        .join("") || `<p class="muted">${uiText("完成面试复盘后，反馈会汇总在这里。")}</p>`}<p class="trace">${uiText("企业评价引用已记录的明确反馈；考公栏目引用个人复盘或注明来源的信息，不推断考官评价。")}</p></section></div>`
   );
 }
 function scoringCompany(c) {
@@ -1233,7 +1282,7 @@ function decision() {
 function publicRulesPanel() {
   const dimensions =
     state.settings.publicDimensions || DEFAULT_PUBLIC_DIMENSIONS;
-  return `<section class="panel"><h2>考公 / 事业单位规则 ${helpTip("流程分只表示已记录的阶段，不代表成绩、名次或录用概率；自评与反馈不会加减该分。两类考试的映射可分别修改。", "公招规则说明")}</h2><form id="public-rule-form" class="form-stack"><label>个人报考评价维度（稳定 ID, 名称, 权重）<textarea name="publicDimensions">${esc(dimensions.map((d) => `${d.id}, ${d.name}, ${d.weight}`).join("\n"))}</textarea></label>${["civil-service", "public-institution"].map((t) => `<details><summary>${esc(trackLabel(t))} · 进展分</summary><div class="form-grid">${PUBLIC_STATUSES.map((status) => `<label>${status}<input name="${t}-${status}" type="number" min="0" max="100" value="${state.settings.publicStageScores?.[t]?.[status] ?? DEFAULT_PUBLIC_STAGE_SCORES[t][status]}"></label>`).join("")}</div></details>`).join("")}<button type="submit" class="btn">保存公招规则</button></form></section>`;
+  return `<section class="panel"><h2>${uiText("考公 / 事业单位规则 {0}", helpTip(uiText("流程分只表示已记录的阶段，不代表成绩、名次或录用概率；自评与反馈不会加减该分。两类考试的映射可分别修改。"), uiText("公招规则说明")))}</h2><form id="public-rule-form" class="form-stack"><label>${uiText("个人报考评价维度（稳定 ID, 名称, 权重）")}<textarea name="publicDimensions">${esc(dimensions.map((d) => `${d.id}, ${dimensionLabel(d)}, ${d.weight}`).join("\n"))}</textarea></label>${["civil-service", "public-institution"].map((t) => `<details><summary>${uiText("{0} · 进展分", esc(trackLabel(t)))}</summary><div class="form-grid">${PUBLIC_STATUSES.map((status) => `<label>${uiText(status)}<input name="${t}-${status}" type="number" min="0" max="100" value="${state.settings.publicStageScores?.[t]?.[status] ?? DEFAULT_PUBLIC_STAGE_SCORES[t][status]}"></label>`).join("")}</div></details>`).join("")}<button type="submit" class="btn">${uiText("保存公招规则")}</button></form></section>`;
 }
 
 function settings() { return settingsMarkup({ state, pageHead, btn, icon, helpTip, fmtDate, esc, spaceTitle, installPrompt, statuses, publicRulesPanel, get, types, accentPrefs, themeMode }); }
@@ -1241,7 +1290,7 @@ async function storageEstimate() {
   try {
     const est = await navigator.storage.estimate();
     storageInfo = est;
-    const text = `已使用 ${((est.usage || 0) / 1024 / 1024).toFixed(2)} MB / 可用配额约 ${((est.quota || 0) / 1024 / 1024).toFixed(0)} MB · ${(await navigator.storage.persisted()) ? "已获持久存储" : "由浏览器管理"}`;
+    const text = uiText("已使用 {0} MB / 可用配额约 {1} MB · {2}", ((est.usage || 0) / 1024 / 1024).toFixed(2), ((est.quota || 0) / 1024 / 1024).toFixed(0), (await navigator.storage.persisted()) ? uiText("已获持久存储") : uiText("由浏览器管理"));
     if ($("#storage-info")) $("#storage-info").textContent = text;
     if ($("#storage-fill"))
       $("#storage-fill").style.width =
@@ -1249,7 +1298,7 @@ async function storageEstimate() {
   } catch {
     if ($("#storage-info"))
       $("#storage-info").textContent =
-        "浏览器未提供存储配额查询，数据仍保存于本机。";
+        uiText("浏览器未提供存储配额查询，数据仍保存于本机。");
   }
 }
 function textField(name, label, value = "", type = "text", extra = "") {
@@ -1263,7 +1312,7 @@ function selectField(name, label, options) {
 }
 function options(values, value) {
   return values
-    .map((v) => `<option ${v === value ? "selected" : ""}>${esc(v)}</option>`)
+    .map((v) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(uiText(v))}</option>`)
     .join("");
 }
 function attachmentsHTML(ids) {
@@ -1275,7 +1324,7 @@ function attachmentsHTML(ids) {
         ? a.data
         : `data:${a.mime};base64,${a.data}`;
       const safe = /^(audio\/|application\/octet-stream)/.test(a.mime);
-      return `<div class="history-entry"><span>${esc(a.name)}</span>${a.mime.startsWith("audio/") ? `<audio controls preload="none" src="${esc(data)}"></audio>` : ""}<button type="button" class="text-btn" data-action="download-attachment" data-id="${esc(a.id)}">下载附件 ${safe ? "" : "（本地文件）"}</button></div>`;
+      return `<div class="history-entry"><span>${esc(a.name)}</span>${a.mime.startsWith("audio/") ? `<audio controls preload="none" src="${esc(data)}"></audio>` : ""}<button type="button" class="text-btn" data-action="download-attachment" data-id="${esc(a.id)}">${uiText("下载附件 {0}", safe ? "" : uiText("（本地文件）"))}</button></div>`;
     })
     .join("");
 }
@@ -1285,7 +1334,7 @@ function historyHTML(row) {
     .reverse()
     .map(
       (h) =>
-        `<details class="history-entry"><summary>${fmtDate(h.at, true)} · ${esc(h.versionName || "历史版本")}</summary><p>${h.text ? esc(h.text) + "<br>" : ""}${h.title ? esc(h.title) + "<br>" : ""}${esc(h.content || h.answer || "")}</p><button type="button" class="text-btn" data-action="restore-version" data-index="${(row.history || []).indexOf(h)}">将此版本作为当前版本</button></details>`,
+        `<details class="history-entry"><summary>${fmtDate(h.at, true)} · ${esc(h.versionName || uiText("历史版本"))}</summary><p>${h.text ? esc(h.text) + "<br>" : ""}${h.title ? esc(h.title) + "<br>" : ""}${esc(h.content || h.answer || "")}</p><button type="button" class="text-btn" data-action="restore-version" data-index="${(row.history || []).indexOf(h)}">${uiText("将此版本作为当前版本")}</button></details>`,
     )
     .join("");
 }
@@ -1296,29 +1345,29 @@ function editorHTML(kind, row, isNew) {
   if (kind === "jobs") return jobEditor(row, editorContext(isNew));
   if (kind === "contentCards") return contentCardEditor(row, { textField, area, selectField, options });
   if (kind === "questions")
-    return `<div class="form-grid">${textField("text", "面试问题 *", row.text, "text", required + " full")}${selectField("difficulty", "难度 *", `<option value="">${row.difficulty && !QUESTION_DIFFICULTIES.includes(row.difficulty) ? `旧标记 ${esc(row.difficulty)}，建议 ${esc(suggestQuestionDifficulty(row.difficulty) || "重新选择")}` : "请选择难度"}</option>${QUESTION_DIFFICULTIES.map((level) => `<option value="${level}" ${row.difficulty === level ? "selected" : ""}>${level}</option>`).join("")}`)}${selectField("scope", "适用场景", `<option value="common" ${!row.scope || row.scope === "common" ? "selected" : ""}>通用</option><option value="enterprise" ${row.scope === "enterprise" ? "selected" : ""}>企业面试</option><option value="public" ${row.scope === "public" ? "selected" : ""}>考公 / 事业单位</option>`)}${textField("category", "题型 / 类别", row.category, "text", 'list="question-categories"')}<datalist id="question-categories">${[...new Set([...TRAINING_MODULES, ...questionCategoriesFor("enterprise"), ...questionCategoriesFor("civil-service")])].map((c) => `<option value="${esc(c)}">`).join("")}</datalist>${textField("tagText", "标签 / 关键词，逗号分隔", (row.tags || []).join(", "))}${compositionEditor(row, "answer", state.contentCards || [], { esc, icon, btn, area, tagOrder: state.settings.contentCardTagOrder || [], selectedTag: editor?.cardTag || null, undoParts: editor?.undoParts || [] })}${textField("versionName", "当前版本名称", row.versionName || "初稿", "text", "full")}${area("notes", "回答提示与来源", row.notes)}</div><h3 class="subhead">历史回答版本</h3>${historyHTML(row) || '<p class="trace">修改问题或回答时，保留编辑前的快照。</p>'}`;
+    return `<div class="form-grid">${textField("text", uiText("面试问题 *"), row.text, "text", required + " full")}${selectField("difficulty", uiText("难度 *"), `<option value="">${row.difficulty && !QUESTION_DIFFICULTIES.includes(row.difficulty) ? uiText("旧标记 {0}，建议 {1}", esc(uiText(row.difficulty)), esc(uiText(suggestQuestionDifficulty(row.difficulty)) || uiText("重新选择"))) : uiText("请选择难度")}</option>${QUESTION_DIFFICULTIES.map((level) => `<option value="${level}" ${row.difficulty === level ? "selected" : ""}>${uiText(level)}</option>`).join("")}`)}${selectField("scope", uiText("适用场景"), `<option value="common" ${!row.scope || row.scope === "common" ? "selected" : ""}>${uiText("通用")}</option><option value="enterprise" ${row.scope === "enterprise" ? "selected" : ""}>${uiText("企业面试")}</option><option value="public" ${row.scope === "public" ? "selected" : ""}>${uiText("考公 / 事业单位")}</option>`)}${textField("category", uiText("题型 / 类别"), categoryLabel(row.category), "text", 'list="question-categories"')}<datalist id="question-categories">${categories().map((c) => `<option value="${esc(uiText(c))}">`).join("")}</datalist>${textField("tagText", uiText("标签 / 关键词，逗号分隔"), (row.tags || []).join(", "))}${compositionEditor(row, "answer", state.contentCards || [], { esc, icon, btn, area, tagOrder: state.settings.contentCardTagOrder || [], selectedTag: editor?.cardTag || null, undoParts: editor?.undoParts || [] })}${textField("versionName", uiText("当前版本名称"), row.versionName || "初稿", "text", "full")}${area("notes", uiText("回答提示与来源"), row.notes)}</div><h3 class="subhead">${uiText("历史回答版本")}</h3>${historyHTML(row) || `<p class="trace">${uiText("修改问题或回答时，保留编辑前的快照。")}</p>`}`;
   if (kind === "scripts")
-    return `<div class="form-grid">${textField("title", "介绍稿标题 *", row.title, "text", required + " full")}${selectField("type", "介绍类型", options(["自我介绍", "项目介绍"], row.type || "自我介绍"))}${textField("duration", "目标时长（秒）", row.duration ?? 90, "number", 'min="10" max="7200"')}${textField("versionName", "版本名称", row.versionName || "初稿")}${textField("project", "项目名 / 使用场景", row.project)}${compositionEditor(row, "content", state.contentCards || [], { esc, icon, btn, area, tagOrder: state.settings.contentCardTagOrder || [], selectedTag: editor?.cardTag || null, undoParts: editor?.undoParts || [] })}${textField("tagText", "标签，逗号分隔", (row.tags || []).join(", "), "text", "full")}</div>`;
+    return `<div class="form-grid">${textField("title", uiText("介绍稿标题 *"), row.title, "text", required + " full")}${selectField("type", uiText("介绍类型"), options(["自我介绍", "项目介绍"], row.type || "自我介绍"))}${textField("duration", uiText("目标时长（秒）"), row.duration ?? 90, "number", 'min="10" max="7200"')}${textField("versionName", uiText("版本名称"), row.versionName || "初稿")}${textField("project", uiText("项目名 / 使用场景"), row.project)}${compositionEditor(row, "content", state.contentCards || [], { esc, icon, btn, area, tagOrder: state.settings.contentCardTagOrder || [], selectedTag: editor?.cardTag || null, undoParts: editor?.undoParts || [] })}${textField("tagText", uiText("标签，逗号分隔"), (row.tags || []).join(", "), "text", "full")}</div>`;
   if (kind === "interviews") {
     const pub = isPublicJob(
       get("jobs", row.jobId),
       get("companies", row.companyId),
     );
-    return `<div class="form-grid">${selectField("companyId", "单位 *", opts(state.companies, row.companyId, "name", "请选择单位"))}${selectField(
+    return `<div class="form-grid">${selectField("companyId", uiText("单位 *"), opts(state.companies, row.companyId, "name", uiText("请选择单位")))}${selectField(
       "jobId",
-      "岗位 *",
+      uiText("岗位 *"),
       opts(
         state.jobs.filter(
           (j) => !row.companyId || j.companyId === row.companyId,
         ),
         row.jobId,
         "title",
-        "请选择岗位",
+        uiText("请选择岗位"),
       ),
-    )}${textField("round", "面试轮次 *", row.round || (isNew ? "" : "第一轮"), "text", "required")}${textField("scheduledAt", "面试时间 *", row.scheduledAt ? new Date(new Date(row.scheduledAt).getTime() - new Date(row.scheduledAt).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "", "datetime-local", "required")}${selectField("status", "本轮状态", `<option value="待确认" hidden ${row.status === "待确认" ? "selected" : ""}>旧记录待确认</option>${options(["已完成", "已取消"], row.status || "已完成")}`)}${selectField("scheduleId", "关联日程", opts((state.scheduleItems || []).filter((item) => item.type === "interview" && (!row.companyId || !item.companyId || item.companyId === row.companyId)), row.scheduleId, "title", "不关联日程"))}${selectField("format", "面试形式", options(pub ? ["结构化面试", "结构化小组", "无领导小组", "专业测试", "其他"] : ["视频面试", "现场面试", "电话面试", "其他"], row.format || (pub ? "结构化面试" : "视频面试")))}${textField("interviewer", "面试官", row.interviewer)}${textField("meeting", "地点 / 会议链接", row.meeting)}${area("transcript", "面试实录 / 现场记录", row.transcript)}${area("strengths", pub ? "自评优势（非考官评价）" : "招聘方明确认可的优势", row.strengths)}${area("weaknesses", pub ? "自评待改进（非考官评价）" : "招聘方明确指出的不足", row.weaknesses)}${area("feedback", pub ? "可核实信息 / 成绩与反馈来源" : "招聘方反馈与原始来源", row.feedback)}${selectField("feedbackSource", "记录来源", options(pub ? ["个人复盘", "公开信息", "明确反馈"] : ["招聘方明确反馈", "个人复盘"], row.feedbackSource || (pub ? "个人复盘" : "招聘方明确反馈")))}${area("notes", "个人复盘与备注", row.notes)}</div><h3 class="subhead">现场问题与回答</h3><div id="actual-questions">${(row.questions || []).map((q, i) => actualQuestionHTML(q, i)).join("")}</div>${btn(icon("plus") + "添加现场问题", "add-actual", "small secondary")}<h3 class="subhead">本地录音与附件</h3><label class="form-help">选择录音或附件（单个最多 30 MB）<input id="attachment-upload" type="file" multiple style="width:100%;margin-top:10px"></label>${attachmentsHTML(row.attachmentIds)}`;
+    )}${textField("round", uiText("面试轮次 *"), row.round || (isNew ? "" : "第一轮"), "text", "required")}${textField("scheduledAt", uiText("面试时间 *"), row.scheduledAt ? new Date(new Date(row.scheduledAt).getTime() - new Date(row.scheduledAt).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "", "datetime-local", "required")}${selectField("status", uiText("本轮状态"), `<option value="待确认" hidden ${row.status === "待确认" ? "selected" : ""}>${uiText("旧记录待确认")}</option>${options(["已完成", "已取消"], row.status || "已完成")}`)}${selectField("scheduleId", uiText("关联日程"), opts((state.scheduleItems || []).filter((item) => item.type === "interview" && (!row.companyId || !item.companyId || item.companyId === row.companyId)), row.scheduleId, "title", uiText("不关联日程")))}${selectField("format", uiText("面试形式"), options(pub ? ["结构化面试", "结构化小组", "无领导小组", "专业测试", "其他"] : ["视频面试", "现场面试", "电话面试", "其他"], row.format || (pub ? "结构化面试" : "视频面试")))}${textField("interviewer", uiText("面试官"), row.interviewer)}${textField("meeting", uiText("地点 / 会议链接"), row.meeting)}${area("transcript", uiText("面试实录 / 现场记录"), row.transcript)}${area("strengths", pub ? uiText("自评优势（非考官评价）") : uiText("招聘方明确认可的优势"), row.strengths)}${area("weaknesses", pub ? uiText("自评待改进（非考官评价）") : uiText("招聘方明确指出的不足"), row.weaknesses)}${area("feedback", pub ? uiText("可核实信息 / 成绩与反馈来源") : uiText("招聘方反馈与原始来源"), row.feedback)}${selectField("feedbackSource", uiText("记录来源"), options(pub ? ["个人复盘", "公开信息", "明确反馈"] : ["招聘方明确反馈", "个人复盘"], row.feedbackSource || (pub ? "个人复盘" : "招聘方明确反馈")))}${area("notes", uiText("个人复盘与备注"), row.notes)}</div><h3 class="subhead">${uiText("现场问题与回答")}</h3><div id="actual-questions">${(row.questions || []).map((q, i) => actualQuestionHTML(q, i)).join("")}</div>${btn(icon("plus") + uiText("添加现场问题"), "add-actual", "small secondary")}<h3 class="subhead">${uiText("本地录音与附件")}</h3><label class="form-help">${uiText("选择录音或附件（单个最多 30 MB）")}<input id="attachment-upload" type="file" multiple style="width:100%;margin-top:10px"></label>${attachmentsHTML(row.attachmentIds)}`;
   }
   if (kind === "sessions")
-    return `<div class="note">${esc(row.title)} · ${fmtSeconds(row.duration || 0)} · ${fmtDate(row.createdAt, true)}</div><div class="form-grid" style="margin-top:18px">${textField("ratingPercent", "自评（0 至 100）", row.ratingPercent ?? (row.rating == null ? 60 : Number(row.rating) * 20), "number", 'min="0" max="100"')}${area("notes", "这次哪里更好了？下次想改进什么？", row.notes)}</div><h3 class="subhead">本次题目</h3>${(row.questionIds || []).map((id) => `<div class="row"><button type="button" class="row-title" data-action="edit" data-kind="questions" data-id="${esc(id)}">${esc(get("questions", id)?.text)}</button></div>`).join("") || '<p class="trace">本次为自由表达训练。</p>'}${row.scriptId ? `<p class="trace">使用底稿：${esc(get("scripts", row.scriptId)?.title)}</p>` : ""}<h3 class="subhead">录音回放</h3>${attachmentsHTML(row.attachmentIds) || '<p class="trace">本次未保存录音。</p>'}`;
+    return `<div class="note">${esc(row.title)} · ${fmtSeconds(row.duration || 0)} · ${fmtDate(row.createdAt, true)}</div><div class="form-grid" style="margin-top:18px">${textField("ratingPercent", uiText("自评（0 至 100）"), row.ratingPercent ?? (row.rating == null ? 60 : Number(row.rating) * 20), "number", 'min="0" max="100"')}${area("notes", uiText("这次哪里更好了？下次想改进什么？"), row.notes)}</div><h3 class="subhead">${uiText("本次题目")}</h3>${(row.questionIds || []).map((id) => `<div class="row"><button type="button" class="row-title" data-action="edit" data-kind="questions" data-id="${esc(id)}">${esc(get("questions", id)?.text)}</button></div>`).join("") || `<p class="trace">${uiText("本次为自由表达训练。")}</p>`}${row.scriptId ? `<p class="trace">${uiText("使用底稿：{0}", esc(get("scripts", row.scriptId)?.title))}</p>` : ""}<h3 class="subhead">${uiText("录音回放")}</h3>${attachmentsHTML(row.attachmentIds) || `<p class="trace">${uiText("本次未保存录音。")}</p>`}`;
   return "";
 }
 
@@ -1330,7 +1379,7 @@ function editComposition(action, data) {
   let row;
   if (action === "composition-add") {
     const card = get("contentCards", data.card);
-    if (!card) throw new Error("此内容卡片已不存在，请重新选择。");
+    if (!card) throw new Error(uiText("此内容卡片已不存在，请重新选择。"));
     row = appendCardComposition(editor.row, card, contentKey);
   } else if (action === "composition-remove") {
     const parts = editor.row.composition || [];
@@ -1461,7 +1510,7 @@ document.addEventListener("pointerup", (event) => {
     suppressedTagClick = { tag: drag.tag, scope: drag.scope };
   }
   cancelTagDrag();
-  if (drag.dragging && drag.changed) saveTagPosition(drag, drag.before).catch((error) => toast(`标签排序未保存：${error.message}`));
+  if (drag.dragging && drag.changed) saveTagPosition(drag, drag.before).catch((error) => toast(uiText("标签排序未保存：{0}", error.message)));
 });
 document.addEventListener("pointercancel", cancelTagDrag);
 document.addEventListener("contextmenu", (event) => {
@@ -1518,7 +1567,7 @@ document.addEventListener("drop", (event) => {
     const before = target.dataset.compositionDrop || null;
     if (drag.type === "card") {
       const card = get("contentCards", drag.id);
-      if (!card) throw new Error("此内容卡片已不存在，请重新选择。");
+      if (!card) throw new Error(uiText("此内容卡片已不存在，请重新选择。"));
       editor.row = appendCardComposition(editor.row, card, contentKey);
       if (before) editor.row = moveCompositionPart(editor.row, editor.row.composition.at(-1).id, before, contentKey);
     } else editor.row = moveCompositionPart(editor.row, drag.id, before, contentKey);
@@ -1532,7 +1581,7 @@ document.addEventListener("dragend", () => {
 });
 
 function actualQuestionHTML(q, i) {
-  return `<section class="editor-section" data-actual-index="${i}"><div class="form-stack"><label>问题 ${i + 1}<input name="actual-${i}-text" value="${esc(q.text)}" placeholder="面试官问了什么？"></label><label>现场回答<textarea name="actual-${i}-answer">${esc(q.answer)}</textarea></label><label>优化版回答<textarea name="actual-${i}-improved">${esc(q.improved)}</textarea></label><label>关联题库<select name="actual-${i}-questionId">${opts(state.questions, q.questionId, "text", "尚未入库")}</select></label></div><div class="button-row" style="margin-top:12px">${btn(q.questionId ? "更新题库回答并保留版本" : "并入题库 / 自动去重", "merge-question", "small secondary", `data-index="${i}"`)}</div></section>`;
+  return `<section class="editor-section" data-actual-index="${i}"><div class="form-stack"><label>${uiText("问题 {0}", i + 1)}<input name="actual-${i}-text" value="${esc(q.text)}" placeholder="${uiText("面试官问了什么？")}"></label><label>${uiText("现场回答")}<textarea name="actual-${i}-answer">${esc(q.answer)}</textarea></label><label>${uiText("优化版回答")}<textarea name="actual-${i}-improved">${esc(q.improved)}</textarea></label><label>${uiText("关联题库")}<select name="actual-${i}-questionId">${opts(state.questions, q.questionId, "text", uiText("尚未入库"))}</select></label></div><div class="button-row" style="margin-top:12px">${btn(q.questionId ? uiText("更新题库回答并保留版本") : uiText("并入题库 / 自动去重"), "merge-question", "small secondary", `data-index="${i}"`)}</div></section>`;
 }
 function openEditor(kind, id = "", defaults = {}) {
   if (switchingWorkspace) return;
@@ -1545,12 +1594,12 @@ function openEditor(kind, id = "", defaults = {}) {
   }
   const existing = get(kind, id);
   if (kind === "interviews" && !state.companies.length) {
-    toast("先添加岗位并填写公司或招录单位名称，再记录面试。");
+    toast(uiText("先添加岗位并填写公司或招录单位名称，再记录面试。"));
     openEditor("jobs");
     return;
   }
   if (kind === "interviews" && !state.jobs.length) {
-    toast("先为单位添加岗位或招录职位，再记录面试。");
+    toast(uiText("先为单位添加岗位或招录职位，再记录面试。"));
     openEditor("jobs");
     return;
   }
@@ -1582,9 +1631,14 @@ function openEditor(kind, id = "", defaults = {}) {
     saved: false,
   };
   const d = document.createElement("dialog");
+  const presented = existing && displayedArchive()[kind]?.find(item => item.id === id);
   d.id = "editor-dialog";
   d.className = "sheet";
-  d.innerHTML = `<header class="sheet-header"><div><h2>${existing ? "编辑" : "新增"}${types[kind] || "记录"}</h2><p class="auto-status">${existing ? "修改将自动保存" : "填写必填信息后自动保存"}</p></div><button type="button" class="icon-btn" data-action="close-editor" aria-label="关闭编辑器">${icon("close")}</button></header><form id="entity-form"><div class="sheet-content">${editorHTML(kind, row, !existing)}<p id="form-error" data-form-error tabindex="-1" class="trace" role="alert"></p></div><footer class="sheet-footer"><span class="auto-status">${existing ? "已保存到本机" : "填写必填信息后自动保存"}</span>${btn("删除", "trash-record", "small danger")}<button type="submit" class="btn">${icon("check")}完成</button></footer></form>`;
+  d.innerHTML = `<header class="sheet-header"><div><h2>${existing ? uiText("编辑") : uiText("新增")}${inEnglish() ? " " : ""}${types[kind] || uiText("记录")}</h2><p class="auto-status">${existing ? uiText("修改将自动保存") : uiText("填写必填信息后自动保存")}</p></div><button type="button" class="icon-btn" data-action="close-editor" aria-label="${uiText("关闭编辑器")}">${icon("close")}</button></header><form id="entity-form"><div class="sheet-content">${withDisplayLabels(() => editorHTML(kind, presented || row, !existing))}<p id="form-error" data-form-error tabindex="-1" class="trace" role="alert"></p></div><footer class="sheet-footer"><span class="auto-status">${existing ? uiText("已保存到本机") : uiText("填写必填信息后自动保存")}</span>${btn(uiText("删除"), "trash-record", "small danger")}<button type="submit" class="btn">${uiText("{0}完成", icon("check"))}</button></footer></form>`;
+  if (presented && presented !== existing) {
+    editor.presented = presented;
+    editor.initialDisplay = JSON.stringify([...new FormData(d.querySelector("#entity-form"))]);
+  }
   document.body.append(d);
   d.addEventListener("cancel", (e) => {
     e.preventDefault();
@@ -1628,18 +1682,18 @@ function collectEditor() {
       const raw = fd.get(key);
       p[key] = raw === "" ? null : Number(raw);
       if (p[key] !== null && (!Number.isFinite(p[key]) || p[key] < 0))
-        throw new Error("数字必须为有效的非负数");
+        throw new Error(uiText("数字必须为有效的非负数"));
     }
   if (
     kind === "sessions" &&
     p.ratingPercent !== null &&
     p.ratingPercent > 100
   )
-    throw new Error("自评范围为 0 至 100");
+    throw new Error(uiText("自评范围为 0 至 100"));
   if (kind === "jobs" && (p.salaryMin == null) !== (p.salaryMax == null))
-    throw new Error("请同时填写月薪上下限");
+    throw new Error(uiText("请同时填写月薪上下限"));
   if (kind === "jobs" && p.salaryMin != null && p.salaryMax != null && p.salaryMax < p.salaryMin)
-    throw new Error("月薪上限不能低于下限");
+    throw new Error(uiText("月薪上限不能低于下限"));
   if (kind === "jobs") p.salaryMonthly = null;
   if (fd.has("tagText"))
     p.tags = String(fd.get("tagText"))
@@ -1666,7 +1720,7 @@ function collectEditor() {
       if (raw !== null && raw !== "") {
         const n = Number(raw);
         if (!Number.isFinite(n) || n < 0 || n > 10)
-          throw new Error("评分范围为 0 至 10");
+          throw new Error(uiText("评分范围为 0 至 10"));
         p.ratings[dim.id] = n;
         hasRating = true;
       }
@@ -1687,7 +1741,7 @@ function collectEditor() {
             (weight !== undefined && (!Number.isFinite(Number(weight)) || Number(weight) < 0))
           )
             throw new Error(
-              "标签格式：名称, green/red/yellow/blue, 非负分值（可选）, veto（可选）",
+              uiText("标签格式：名称, green/red/yellow/blue, 非负分值（可选）, veto（可选）"),
             );
           const existing = (editor.row.tags || []).find((tag) => tag.name === name);
           if (existing?.id) return { ...existing, name, color, ...(weight === undefined ? {} : { weight: Number(weight) }), ...(existing.veto !== undefined || veto ? { veto: color === "red" && veto === "veto" } : {}) };
@@ -1734,13 +1788,23 @@ function flushEditor(showError = false) {
   clearTimeout(editTimeout);
   if (!editor) return true;
   if (editor.workspace !== activeWorkspace) {
-    if (showError) toast("编辑器所属档案已变化，请关闭后在当前档案重新打开记录。");
+    if (showError) toast(uiText("编辑器所属档案已变化，请关闭后在当前档案重新打开记录。"));
     return false;
   }
   try {
+    if (editor.initialDisplay && !editor.saved &&
+      JSON.stringify([...new FormData(document.querySelector("#entity-form"))]) === editor.initialDisplay) return true;
     const p = collectEditor();
     if (!p) return true;
     const { kind, id, baseline } = editor;
+    // An English label in a demo form is not an edit to the underlying field.
+    if (editor.presented) {
+      for (const key of Object.keys(p)) {
+        if (JSON.stringify(p[key]) === JSON.stringify(editor.presented[key]) && baseline[key] !== undefined) {
+          p[key] = baseline[key];
+        }
+      }
+    }
     const requiredName = {
       companies: "name",
       jobs: "title",
@@ -1749,18 +1813,22 @@ function flushEditor(showError = false) {
       contentCards: "title",
     }[kind];
     if (requiredName && !p[requiredName]?.trim()) {
-      if (showError && !editor.isNew) throw fieldError("名称不能为空", requiredName);
+      if (showError && !editor.isNew) throw fieldError(uiText("名称不能为空"), requiredName);
       if (showError && editor.isNew) {
-        toast("尚未填写名称，空白草稿未加入档案。");
+        toast(uiText("尚未填写名称，空白草稿未加入档案。"));
         return true;
       }
       return false;
     }
     let newCompany = null;
     if (kind === "jobs") {
-      const enteredName = String(p.companyName || "").trim();
+      let enteredName = String(p.companyName || "").trim();
+      if (activeWorkspace === "demo" && inEnglish()) {
+        const choice = displayedArchive().companies.find(item => item.id === p.companyId);
+        if (choice?.name === enteredName) enteredName = get("companies",p.companyId)?.name || enteredName;
+      }
       if (!enteredName) {
-        if (showError) throw fieldError("请填写公司或招录单位名称", "companyName");
+        if (showError) throw fieldError(uiText("请填写公司或招录单位名称"), "companyName");
         return false;
       }
       const selected = get("companies", p.companyId);
@@ -1773,23 +1841,23 @@ function flushEditor(showError = false) {
       p.companyName = enteredName;
     }
     if (kind === "interviews" && !p.companyId) {
-      if (showError) throw fieldError("请选择所属单位", "companyId");
+      if (showError) throw fieldError(uiText("请选择所属单位"), "companyId");
       return false;
     }
     if (kind === "interviews" && !p.jobId) {
-      if (showError) throw fieldError("请选择此单位的岗位", "jobId");
+      if (showError) throw fieldError(uiText("请选择此单位的岗位"), "jobId");
       return false;
     }
     if (kind === "questions" && editor.isNew && !QUESTION_DIFFICULTIES.includes(p.difficulty)) {
-      if (showError) throw fieldError("请选择题目难度：天堂、人间或地狱", "difficulty");
+      if (showError) throw fieldError(uiText("请选择题目难度：天堂、人间或地狱"), "difficulty");
       return false;
     }
     if (kind === "interviews" && editor.isNew && !editor.saved && !p.round?.trim() && !p.scheduledAt) {
-      if (showError) toast("请填写面试轮次和时间；空白面试未加入档案。");
+      if (showError) toast(uiText("请填写面试轮次和时间；空白面试未加入档案。"));
       return true;
     }
     if (kind === "interviews" && editor.isNew && (!p.round?.trim() || !p.scheduledAt)) {
-      if (showError) throw fieldError("面试轮次与时间均为必填", ["round", "scheduledAt"].filter(name => !p[name]));
+      if (showError) throw fieldError(uiText("面试轮次与时间均为必填"), ["round", "scheduledAt"].filter(name => !p[name]));
       return false;
     }
     const previous = get(kind, id) || editor.row;
@@ -1801,7 +1869,7 @@ function flushEditor(showError = false) {
         state.sessions.some((i) => i.jobId === id))
     )
       throw new Error(
-        "此岗位已关联面试或训练，请为另一个单位新建岗位以保留原始关联。",
+        uiText("此岗位已关联面试或训练，请为另一个单位新建岗位以保留原始关联。"),
       );
     if (kind === "scripts") p.history = [];
     if (kind === "questions") {
@@ -1828,6 +1896,7 @@ function flushEditor(showError = false) {
         editor.historyAdded = true;
       }
     }
+    if (kind === "questions") p.category = categoryLabel(baseline.category) === p.category ? baseline.category : categoryKey(p.category);
     if (kind === "questions" && !p.category)
       p.category =
         (state.settings.classifiers || []).find((r) =>
@@ -1900,13 +1969,13 @@ function closeEditor() {
   $("#editor-dialog")?.remove();
   editor = null;
   render();
-  if (saved && saveError) toast("内容尚未成功写入，请前往设置导出备份。");
+  if (saved && saveError) toast(uiText("内容尚未成功写入，请前往设置导出备份。"));
 }
 function refreshEditor() {
   if (!editor) return;
   const old = $(".sheet-content")?.scrollTop || 0;
   $(".sheet-content").innerHTML =
-    editorHTML(editor.kind, editor.row, editor.isNew) +
+    withDisplayLabels(() => editorHTML(editor.kind, editor.row, editor.isNew)) +
     `<p id="form-error" data-form-error tabindex="-1" class="trace" role="alert"></p>`;
   $(".sheet-content").scrollTop = old;
 }
@@ -1914,7 +1983,7 @@ async function mergeActual(index) {
   if (!flushEditor(true)) return;
   const q = editor.row.questions[index];
   if (!q.text.trim()) {
-    toast("先填写问题原文。");
+    toast(uiText("先填写问题原文。"));
     return;
   }
   let target =
@@ -1966,7 +2035,7 @@ async function mergeActual(index) {
   update("interviews", editor.id, { questions: editor.row.questions });
   await persist();
   refreshEditor();
-  toast("已关联题库；相同问题复用原 ID，回答历史已保留。");
+  toast(uiText("已关联题库；相同问题复用原 ID，回答历史已保留。"));
 }
 async function toggleRecording() {
   if (train.recording) {
@@ -1975,7 +2044,7 @@ async function toggleRecording() {
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    toast("当前环境不支持录音，请在 localhost 或 HTTPS 的现代浏览器使用。");
+    toast(uiText("当前环境不支持录音，请在 localhost 或 HTTPS 的现代浏览器使用。"));
     return;
   }
   const task = beginWorkspaceTask();
@@ -2021,10 +2090,10 @@ async function toggleRecording() {
         recordStream?.getTracks().forEach((t) => t.stop());
         train.recording = false;
         setRecordingActive(false);
-        reject(e.error || new Error("录音意外停止"));
+        reject(e.error || new Error(uiText("录音意外停止")));
       };
     });
-    recordPromise.catch((e) => toast(`录音保存失败：${e.message}`));
+    recordPromise.catch((e) => toast(uiText("录音保存失败：{0}", e.message)));
     recorder.start(1000);
     setRecordingActive(true);
     train.recording = true;
@@ -2038,7 +2107,7 @@ async function toggleRecording() {
     recordStream?.getTracks().forEach((t) => t.stop());
     setRecordingActive(false);
     toast(
-      `无法录音：${e.name === "NotAllowedError" ? "麦克风未授权，可以继续无录音训练。" : e.message}`,
+      uiText("无法录音：{0}", e.name === "NotAllowedError" ? uiText("麦克风未授权，可以继续无录音训练。") : e.message),
     );
   } finally {
     endWorkspaceTask(task);
@@ -2072,7 +2141,7 @@ async function finishTraining() {
     await saveQueue;
     verifyWorkspaceTask(task);
     if (duration === 0 && !train.attachmentIds.length) {
-      toast("先开始训练，再留下您的复盘。");
+      toast(uiText("先开始训练，再留下您的复盘。"));
       return;
     }
     const questionIds = [
@@ -2117,13 +2186,13 @@ async function finishTraining() {
     saveError = false;
     render();
     openEditor("sessions", session.id);
-    toast("训练已保存，可以补充自评和改进方向。");
+    toast(uiText("训练已保存，可以补充自评和改进方向。"));
   } catch (e) {
     if (task.workspace === activeWorkspace && task.state === state) {
       saveError = true;
       setSave(saveLabel());
     }
-    toast(`训练保存未完成：${e.message}。请保留训练内容，重试或先导出备份。`);
+    toast(uiText("训练保存未完成：{0}。请保留训练内容，重试或先导出备份。", e.message));
   } finally {
     endWorkspaceTask(task);
   }
@@ -2131,7 +2200,7 @@ async function finishTraining() {
 
 function beginWorkspaceTask() {
   if (workspaceBusy || switchingWorkspace) {
-    toast("请等待当前文件操作完成。");
+    toast(uiText("请等待当前文件操作完成。"));
     return null;
   }
   const task = { workspace: activeWorkspace, state };
@@ -2146,7 +2215,7 @@ function verifyWorkspaceTask(task) {
     task.workspace !== activeWorkspace ||
     task.state !== state
   )
-    throw new Error("档案空间已变化，本次操作已取消。");
+    throw new Error(uiText("档案空间已变化，本次操作已取消。"));
 }
 function endWorkspaceTask(task) {
   if (workspaceBusy !== task) return;
@@ -2163,7 +2232,7 @@ async function uploadAttachments(files) {
   )
     return;
   if (!flushEditor(true) || !editor.saved) {
-    toast("先完成单位与岗位信息。");
+    toast(uiText("先完成单位与岗位信息。"));
     return;
   }
   const interviewId = editor.id,
@@ -2172,13 +2241,13 @@ async function uploadAttachments(files) {
   try {
     for (const file of files) {
       if (file.size > 30 * 1024 * 1024) {
-        toast(`${file.name} 超过 30 MB，请先压缩。`);
+        toast(uiText("{0} 超过 30 MB，请先压缩。", file.name));
         continue;
       }
       const data = await readDataURL(file);
       verifyWorkspaceTask(task);
       const interview = get("interviews", interviewId);
-      if (!interview) throw new Error("原面试记录已变化，附件未写入。");
+      if (!interview) throw new Error(uiText("原面试记录已变化，附件未写入。"));
       const attachment = create("attachments", {
         name: file.name,
         mime: file.type || "application/octet-stream",
@@ -2192,14 +2261,14 @@ async function uploadAttachments(files) {
     }
     if (editor?.kind === "interviews" && editor.id === interviewId)
       refreshEditor();
-    toast("附件已保存到本机。");
+    toast(uiText("附件已保存到本机。"));
   } finally {
     endWorkspaceTask(task);
   }
 }
 async function exportAll() {
   if (workspaceBusy || switchingWorkspace) {
-    toast("请等待当前文件操作完成。");
+    toast(uiText("请等待当前文件操作完成。"));
     return;
   }
   if (editor && !flushEditor(true)) return;
@@ -2217,9 +2286,9 @@ async function exportAll() {
     state.settings.lastBackup = snapshot.settings.lastBackup;
     await persist();
     if (route === "settings") render();
-    toast("备份已发起下载，请确认文件已保存。");
+    toast(uiText("备份已发起下载，请确认文件已保存。"));
   } catch (e) {
-    toast(`无法导出：${e.message}`);
+    toast(uiText("无法导出：{0}", e.message));
   } finally {
     endWorkspaceTask(task);
   }
@@ -2234,11 +2303,11 @@ function download(blob, name) {
 }
 async function importAll(file, mode = "merge") {
   if (workspaceBusy || switchingWorkspace) {
-    toast("请等待当前文件操作完成。");
+    toast(uiText("请等待当前文件操作完成。"));
     return;
   }
   if (trainingLocked()) {
-    toast("请先结束本次训练，再导入档案。");
+    toast(uiText("请先结束本次训练，再导入档案。"));
     return;
   }
   if (editor && !flushEditor(true)) return;
@@ -2254,7 +2323,7 @@ async function importAll(file, mode = "merge") {
     });
     verifyWorkspaceTask(task);
     if (mode === "replace" && !window.confirm(
-      `替换导入到${spaceTitle()}？\n\n文件：${file.name || "所选备份"}\n将导入 ${merged.report.added} 条记录（含附件）。\n当前空间的全部记录、附件、设置、冲突版本和垃圾箱将被替换，无法撤销。建议先导出完整备份。\n另一空间不受影响。`,
+      uiText("替换导入到{0}？\n\n文件：{1}\n将导入 {2} 条记录（含附件）。\n当前空间的全部记录、附件、设置、冲突版本和垃圾箱将被替换，无法撤销。建议先导出完整备份。\n另一空间不受影响。", spaceTitle(), file.name || uiText("所选备份"), merged.report.added),
     )) return;
     verifyWorkspaceTask(task);
     await saveState(merged.state, { workspace: task.workspace });
@@ -2266,18 +2335,18 @@ async function importAll(file, mode = "merge") {
       Object.assign(view, { company: "", job: "", search: "", category: "" });
     }
     render();
-    toast(mode === "replace" ? "替换导入完成，当前空间已使用备份中的完整数据。" :
-      `增量导入完成：新增 ${merged.report.added}，保留冲突 ${merged.report.conflicts}。`,
+    toast(mode === "replace" ? uiText("替换导入完成，当前空间已使用备份中的完整数据。") :
+      uiText("增量导入完成：新增 {0}，保留冲突 {1}。", merged.report.added, merged.report.conflicts),
     );
   } catch (e) {
-    toast(`导入未写入：${e.message}`);
+    toast(uiText("导入未写入：{0}", e.message));
   } finally {
     endWorkspaceTask(task);
   }
 }
 async function importJobsV4(file) {
-  if (workspaceBusy || switchingWorkspace) return toast("请等待当前文件操作完成。");
-  if (trainingLocked()) return toast("请先结束本次训练，再导入岗位。");
+  if (workspaceBusy || switchingWorkspace) return toast(uiText("请等待当前文件操作完成。"));
+  if (trainingLocked()) return toast(uiText("请先结束本次训练，再导入岗位。"));
   if (editor && !flushEditor(true)) return;
   if (editor) closeEditor();
   const task = beginWorkspaceTask();
@@ -2293,14 +2362,14 @@ async function importJobsV4(file) {
     state = merged.state;
     saveError = false;
     render();
-    toast(`岗位导入完成：新增 ${merged.report.added}，已有 ${merged.report.unchanged}，冲突 ${merged.report.conflicts}。`);
+    toast(uiText("岗位导入完成：新增 {0}，已有 {1}，冲突 {2}。", merged.report.added, merged.report.unchanged, merged.report.conflicts));
   } catch (error) {
-    toast(`岗位未导入：${error.message}`);
+    toast(uiText("岗位未导入：{0}", error.message));
   } finally {
     endWorkspaceTask(task);
   }
 }
-const unifiedStatusLabels = { new: "待新增", duplicate: "重复跳过", conflict: "内容冲突", invalid: "待补充 / 无效", excluded: "本次排除" };
+const unifiedStatusLabels = { new: uiText("待新增"), duplicate: uiText("重复跳过"), conflict: uiText("内容冲突"), invalid: uiText("待补充 / 无效"), excluded: uiText("本次排除") };
 function closeUnifiedPreview() {
   const dialog = document.querySelector("#unified-import-dialog");
   if (dialog?.open) dialog.close();
@@ -2323,18 +2392,18 @@ function renderUnifiedPreview() {
     dialog.addEventListener("close", () => { if (unifiedImportDraft === draft) unifiedImportDraft = null; dialog.remove(); });
     dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeUnifiedPreview(); });
   }
-  const moduleCards = preview.modules.map((module) => `<label class="unified-module${draft.entry === module.id ? " is-entry" : ""}"><input type="checkbox" data-unified-module="${module.id}" ${module.selected ? "checked" : ""}><span><strong>${esc(module.label)}</strong><small>${module.total} 条 · 新增 ${module.added} · 重复 ${module.unchanged} · 冲突 ${module.conflicts} · 待补充 ${module.invalid}</small></span></label>`).join("");
-  const rows = preview.rows.map((row) => `<article class="unified-row unified-${row.status}"><label class="unified-row-head"><input type="checkbox" data-unified-row="${esc(row.key)}" ${row.selected ? "checked" : ""}><span><strong>${esc(row.title)}</strong><small>${esc(preview.modules.find(module => module.id === row.module)?.label)} · ${esc(unifiedStatusLabels[row.status])}${row.records.length > 1 ? ` · ${row.records.length} 个独立版本` : ""}</small></span></label>${row.status === "conflict" ? `<label class="unified-decision">同 ID 内容不同<select data-unified-decision="${esc(row.key)}"><option value="skip" ${row.decision !== "update" ? "selected" : ""}>保留本机，跳过</option><option value="update" ${row.decision === "update" ? "selected" : ""}>采用导入版，保留旧快照</option></select></label>` : ""}${row.issues.length || row.warnings.length ? `<ul>${[...row.issues.map(message => `<li class="unified-error">${esc(message)}</li>`), ...row.warnings.map(message => `<li>${esc(message)}</li>`)].join("")}</ul>` : ""}</article>`).join("");
-  dialog.innerHTML = `<header class="sheet-header"><div><h2>导入 JSON · 先预览</h2><p class="auto-status">${esc(draft.fileName)} · ${esc(preview.schemaVersion)} · 当前${spaceTitle()}</p></div><button type="button" class="icon-btn" data-action="close-unified-import" aria-label="关闭导入预览">${icon("close")}</button></header><div class="sheet-content"><p class="muted">仅导入勾选的模块与条目；空数组不会清空本机记录。冲突默认保留本机。内容只在当前设备处理。</p><div class="unified-modules">${moduleCards}</div><label class="unified-local-reference"><input type="checkbox" data-unified-local-references ${draft.options.confirmLocalReferences ? "checked" : ""}>确认将文件中的引用关联到本机已有公司或岗位</label>${preview.warnings?.length ? `<p class="trace">${preview.warnings.map(esc).join("；")}</p>` : ""}${preview.errors.length ? `<div class="unified-summary-error" role="alert">${preview.errors.length} 项需要修正或取消勾选。未确认前不会写入。</div>` : ""}<div class="unified-rows">${rows || '<p class="muted">文件中没有可导入的记录。</p>'}</div></div><footer class="sheet-footer"><span class="auto-status">待新增 ${preview.modules.reduce((sum, module) => sum + module.added, 0)} · 重复 ${preview.modules.reduce((sum, module) => sum + module.unchanged, 0)} · 冲突 ${preview.report.conflicts} · 待补充 ${preview.report.invalid}</span><button type="button" class="btn secondary" data-action="close-unified-import">取消</button><button type="button" class="btn" data-action="confirm-unified-import" ${preview.canImport ? "" : "disabled"}>确认导入</button></footer>`;
+  const moduleCards = preview.modules.map((module) => `<label class="unified-module${draft.entry === module.id ? " is-entry" : ""}"><input type="checkbox" data-unified-module="${module.id}" ${module.selected ? "checked" : ""}><span><strong>${esc(uiText(module.label))}</strong><small>${uiText("{0} 条 · 新增 {1} · 重复 {2} · 冲突 {3} · 待补充 {4}", module.total, module.added, module.unchanged, module.conflicts, module.invalid)}</small></span></label>`).join("");
+  const rows = preview.rows.map((row) => `<article class="unified-row unified-${row.status}"><label class="unified-row-head"><input type="checkbox" data-unified-row="${esc(row.key)}" ${row.selected ? "checked" : ""}><span><strong>${esc(row.title)}</strong><small>${esc(uiText(preview.modules.find(module => module.id === row.module)?.label))} · ${esc(unifiedStatusLabels[row.status])}${row.records.length > 1 ? ` ${uiText("· {0} 个独立版本", row.records.length)}` : ""}</small></span></label>${row.status === "conflict" ? `<label class="unified-decision">${uiText("同 ID 内容不同")}<select data-unified-decision="${esc(row.key)}"><option value="skip" ${row.decision !== "update" ? "selected" : ""}>${uiText("保留本机，跳过")}</option><option value="update" ${row.decision === "update" ? "selected" : ""}>${uiText("采用导入版，保留旧快照")}</option></select></label>` : ""}${row.issues.length || row.warnings.length ? `<ul>${[...row.issues.map(message => `<li class="unified-error">${esc(message)}</li>`), ...row.warnings.map(message => `<li>${esc(message)}</li>`)].join("")}</ul>` : ""}</article>`).join("");
+  dialog.innerHTML = `<header class="sheet-header"><div><h2>${uiText("导入 JSON · 先预览")}</h2><p class="auto-status">${uiText("{0} · {1} · 当前{2}", esc(draft.fileName), esc(preview.schemaVersion), spaceTitle())}</p></div><button type="button" class="icon-btn" data-action="close-unified-import" aria-label="${uiText("关闭导入预览")}">${icon("close")}</button></header><div class="sheet-content"><p class="muted">${uiText("仅导入勾选的模块与条目；空数组不会清空本机记录。冲突默认保留本机。内容只在当前设备处理。")}</p><div class="unified-modules">${moduleCards}</div><label class="unified-local-reference"><input type="checkbox" data-unified-local-references ${draft.options.confirmLocalReferences ? "checked" : ""}>${uiText("确认将文件中的引用关联到本机已有公司或岗位")}</label>${preview.warnings?.length ? `<p class="trace">${preview.warnings.map(esc).join("；")}</p>` : ""}${preview.errors.length ? `<div class="unified-summary-error" role="alert">${uiText("{0} 项需要修正或取消勾选。未确认前不会写入。", preview.errors.length)}</div>` : ""}<div class="unified-rows">${rows || `<p class="muted">${uiText("文件中没有可导入的记录。")}</p>`}</div></div><footer class="sheet-footer"><span class="auto-status">${uiText("待新增 {0} · 重复 {1} · 冲突 {2} · 待补充 {3}", preview.modules.reduce((sum, module) => sum + module.added, 0), preview.modules.reduce((sum, module) => sum + module.unchanged, 0), preview.report.conflicts, preview.report.invalid)}</span><button type="button" class="btn secondary" data-action="close-unified-import">${uiText("取消")}</button><button type="button" class="btn" data-action="confirm-unified-import" ${preview.canImport ? "" : "disabled"}>${uiText("确认导入")}</button></footer>`;
   if (fresh) showUiDialog(dialog, '[data-action="close-unified-import"]');
   else restoreUiFocus(focused, dialog);
 }
 async function prepareUnifiedImport(file, entry = "") {
-  if (workspaceBusy || switchingWorkspace) return toast("请等待当前文件操作完成。");
-  if (trainingLocked()) return toast("请先结束本次训练，再导入档案。");
+  if (workspaceBusy || switchingWorkspace) return toast(uiText("请等待当前文件操作完成。"));
+  if (trainingLocked()) return toast(uiText("请先结束本次训练，再导入档案。"));
   if (editor && !flushEditor(true)) return;
   if (editor) closeEditor();
-  if (file.size > MAX_IMPORT_BYTES) return toast("JSON 文件超过 10 MB，请拆分后导入。");
+  if (file.size > MAX_IMPORT_BYTES) return toast(uiText("JSON 文件超过 10 MB，请拆分后导入。"));
   const task = beginWorkspaceTask();
   if (!task) return;
   try {
@@ -2342,7 +2411,7 @@ async function prepareUnifiedImport(file, entry = "") {
     verifyWorkspaceTask(task);
     const parsed = parseUnifiedImport(await file.text());
     verifyWorkspaceTask(task);
-    unifiedImportDraft = { parsed, fileName: file.name || "所选 JSON", entry, workspace: task.workspace, baseline: state, options: { modules: [...UNIFIED_MODULES], excludedIds: [], decisions: {}, confirmLocalReferences: false } };
+    unifiedImportDraft = { parsed, fileName: file.name || uiText("所选 JSON"), entry, workspace: task.workspace, baseline: state, options: { modules: [...UNIFIED_MODULES], excludedIds: [], decisions: {}, confirmLocalReferences: false } };
     renderUnifiedPreview();
   } catch (error) { toast(error.message); }
   finally { endWorkspaceTask(task); }
@@ -2350,7 +2419,7 @@ async function prepareUnifiedImport(file, entry = "") {
 async function commitUnifiedImport() {
   const draft = unifiedImportDraft;
   if (!draft) return;
-  if (draft.workspace !== activeWorkspace || draft.baseline !== state) return toast("档案已变化，请重新选择 JSON 预览。");
+  if (draft.workspace !== activeWorkspace || draft.baseline !== state) return toast(uiText("档案已变化，请重新选择 JSON 预览。"));
   const task = beginWorkspaceTask();
   if (!task) return;
   try {
@@ -2365,8 +2434,8 @@ async function commitUnifiedImport() {
     saveError = false;
     closeUnifiedPreview();
     render();
-    toast(`导入完成：新增 ${merged.report.added}，更新 ${merged.report.updated}，重复 ${merged.report.unchanged}，冲突跳过 ${merged.report.skipped}。`);
-  } catch (error) { toast(`导入未写入：${error.message}`); }
+    toast(uiText("导入完成：新增 {0}，更新 {1}，重复 {2}，冲突跳过 {3}。", merged.report.added, merged.report.updated, merged.report.unchanged, merged.report.skipped));
+  } catch (error) { toast(uiText("导入未写入：{0}", error.message)); }
   finally { endWorkspaceTask(task); }
 }
 function showTrace(ids, sessions = false) {
@@ -2377,7 +2446,7 @@ function showTrace(ids, sessions = false) {
   const d = document.createElement("dialog");
   d.className = "sheet";
   d.id = "trace-dialog";
-  d.innerHTML = `<header class="sheet-header"><h2>统计来源 · 原始记录</h2><button type="button" class="icon-btn" data-action="close-trace" aria-label="关闭来源">${icon("close")}</button></header><div class="sheet-content">${rows.map((i) => `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="trace-open" data-kind="${sessions ? "sessions" : "interviews"}" data-id="${esc(i.id)}">${esc(i.title || `${companyName(i.companyId)} · ${i.round || "面试"}`)}</button><p class="trace">${fmtDate(i.scheduledAt || i.createdAt, true)}</p>${sessions ? "" : `<p class="details-copy">${esc((i.questions || []).map((q) => q.text).join("\n"))}</p><p class="trace">优势：${esc(i.strengths || "未记录")}<br>${organizationKind(get("companies", i.companyId)) === "public" ? "自评待改进" : "明确指出的不足"}：${esc(i.weaknesses || "未记录")}<br>反馈：${esc(i.feedback || "未记录")}</p>`}</div></div>`).join("") || '<p class="muted">没有符合当前范围的记录。</p>'}</div>`;
+  d.innerHTML = `<header class="sheet-header"><h2>${uiText("统计来源 · 原始记录")}</h2><button type="button" class="icon-btn" data-action="close-trace" aria-label="${uiText("关闭来源")}">${icon("close")}</button></header><div class="sheet-content">${rows.map((i) => `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="trace-open" data-kind="${sessions ? "sessions" : "interviews"}" data-id="${esc(i.id)}">${esc(i.title || `${companyName(i.companyId)} · ${i.round || uiText("面试")}`)}</button><p class="trace">${fmtDate(i.scheduledAt || i.createdAt, true)}</p>${sessions ? "" : `<p class="details-copy">${esc((i.questions || []).map((q) => q.text).join("\n"))}</p><p class="trace">${uiText("优势：{0}", esc(i.strengths || uiText("未记录")))}<br>${organizationKind(get("companies", i.companyId)) === "public" ? uiText("自评待改进") : uiText("明确指出的不足")}：${esc(i.weaknesses || uiText("未记录"))}<br>${uiText("反馈：{0}", esc(i.feedback || uiText("未记录")))}</p>`}</div></div>`).join("") || `<p class="muted">${uiText("没有符合当前范围的记录。")}</p>`}</div>`;
   document.body.append(d);
   d.addEventListener("close", () => d.remove());
   showUiDialog(d, '[data-action="close-trace"]');
@@ -2608,12 +2677,12 @@ async function demo() {
     await persist();
     render();
   }
-  toast("已进入独立演示空间，正式档案不受影响。");
+  toast(uiText("已进入独立演示空间，正式档案不受影响。"));
 }
 
 function saveAccentChoice() {
   try { saveAccentPrefs(accentPrefs); }
-  catch { toast("颜色已在当前页面生效，但此浏览器未能保存偏好。"); }
+  catch { toast(uiText("颜色已在当前页面生效，但此浏览器未能保存偏好。")); }
 }
 function syncAccentSettings() {
   const panel = document.querySelector("[data-accent-panel]");
@@ -2621,15 +2690,15 @@ function syncAccentSettings() {
   const color = accentColorFor(accentPrefs, themeMode);
   const picker = panel.querySelector("[data-accent-picker]");
   const hex = panel.querySelector("[data-accent-hex]");
-  if (picker) { picker.value = color; picker.setAttribute("aria-label", `打开调色板，设置${themeMode === "light" ? "开灯版" : "关灯版"}强调色`); }
-  if (hex) { hex.value = color.toUpperCase(); hex.setAttribute("aria-label", `${themeMode === "light" ? "开灯版" : "关灯版"}强调色 HEX 代码`); }
+  if (picker) { picker.value = color; picker.setAttribute("aria-label", uiText("打开调色板，设置{0}强调色", themeMode === "light" ? uiText("开灯版") : uiText("关灯版"))); }
+  if (hex) { hex.value = color.toUpperCase(); hex.setAttribute("aria-label", uiText("{0}强调色 HEX 代码", themeMode === "light" ? uiText("开灯版") : uiText("关灯版"))); }
   panel.querySelectorAll('[data-action="accent-mode"]').forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === themeMode)));
   const pin = panel.querySelector('[data-action="accent-pin"]');
   if (pin) {
     const count = accentPrefs.pinned.filter(Boolean).length;
     const exists = accentPrefs.pinned.includes(color);
     pin.disabled = exists || count === PINNED_ACCENT_COUNT;
-    pin.textContent = exists ? "当前颜色已固定" : count === PINNED_ACCENT_COUNT ? "已固定 7 色" : "固定当前颜色";
+    pin.textContent = exists ? uiText("当前颜色已固定") : count === PINNED_ACCENT_COUNT ? uiText("已固定 7 色") : uiText("固定当前颜色");
   }
 }
 function setCurrentAccent(color) {
@@ -2648,7 +2717,7 @@ document.addEventListener("click", async (event) => {
   const a = target.dataset.action;
   if (switchingWorkspace || workspaceBusy) {
     event.preventDefault();
-    toast("请等待当前档案操作完成。");
+    toast(uiText("请等待当前档案操作完成。"));
     return;
   }
   if (a === "expand-brand-nav") {
@@ -2668,7 +2737,7 @@ document.addEventListener("click", async (event) => {
       themeMode = themeMode === "dark" ? "light" : "dark";
       try { localStorage.setItem("nextround-theme", themeMode); } catch {}
       applyTheme();
-      target.setAttribute("aria-label", themeMode === "light" ? "关灯，切换地狱主题" : "开灯，切换天堂主题");
+      target.setAttribute("aria-label", themeMode === "light" ? uiText("关灯，切换地狱主题") : uiText("开灯，切换天堂主题"));
       target.setAttribute("aria-pressed", String(themeMode === "light"));
       syncAccentSettings();
       return;
@@ -2691,7 +2760,7 @@ document.addEventListener("click", async (event) => {
     }
     if (a === "accent-pin") {
       const result = pinAccent(accentPrefs, accentColorFor(accentPrefs, themeMode));
-      if (result.status !== "added") { toast(result.status === "full" ? "最多可固定 7 个颜色，请先移除一个。" : "这个颜色已固定。"); return; }
+      if (result.status !== "added") { toast(result.status === "full" ? uiText("最多可固定 7 个颜色，请先移除一个。") : uiText("这个颜色已固定。")); return; }
       accentPrefs = result.prefs;
       saveAccentChoice();
       render();
@@ -2724,7 +2793,7 @@ document.addEventListener("click", async (event) => {
       ["train-mode", "company-train", "prep", "practice"].includes(a) &&
       trainingLocked()
     ) {
-      toast("本次训练尚未结束，请先完成复盘；没有录音时也可暂停后重置。");
+      toast(uiText("本次训练尚未结束，请先完成复盘；没有录音时也可暂停后重置。"));
       return;
     }
     if (a === "open-formal") {
@@ -2736,8 +2805,8 @@ document.addEventListener("click", async (event) => {
     if (a === "guide-copy") {
       const text = GUIDE_COMMANDS[target.dataset.guideCommand];
       if (!text) return;
-      try { await navigator.clipboard.writeText(text); toast("指令已复制，可粘贴到您选择的 AI 对话中。"); }
-      catch { window.prompt("复制指令，粘贴到您选择的 AI 对话中", text); }
+      try { await navigator.clipboard.writeText(text); toast(uiText("指令已复制，可粘贴到您选择的 AI 对话中。")); }
+      catch { window.prompt(uiText("复制指令，粘贴到您选择的 AI 对话中"), text); }
       return;
     }
     if (a === "open-ai-settings") {
@@ -2749,14 +2818,14 @@ document.addEventListener("click", async (event) => {
     if (a === "trash") return showTrash();
     if (a === "delete-conflict") {
       const conflict = state.conflicts.find((row) => row.id === target.dataset.id);
-      if (!conflict || !window.confirm("删除这份保留的冲突版本？当前正式记录不会改变，此操作无法撤销。")) return;
+      if (!conflict || !window.confirm(uiText("删除这份保留的冲突版本？当前正式记录不会改变，此操作无法撤销。"))) return;
       const candidate = structuredClone(state);
       candidate.conflicts = candidate.conflicts.filter((row) => row.id !== conflict.id);
       validateState(candidate);
       state = candidate;
       await persist();
       render();
-      toast("冲突版本已删除，当前档案保持原样。");
+      toast(uiText("冲突版本已删除，当前档案保持原样。"));
       return;
     }
     if (a === "reset-opportunity-score") {
@@ -2810,7 +2879,7 @@ document.addEventListener("click", async (event) => {
     }
     if (a === "agenda-open-link") {
       if (get(target.dataset.kind, target.dataset.id)) return openEditor(target.dataset.kind, target.dataset.id);
-      toast("关联档案已不在当前空间，可编辑日程更新关联。");
+      toast(uiText("关联档案已不在当前空间，可编辑日程更新关联。"));
       return;
     }
     if (a === "agenda-train") {
@@ -2939,7 +3008,7 @@ document.addEventListener("click", async (event) => {
       if (!train.running && train.mode === "questions" && !train.questionId) {
         const pool = questionPool();
         if (!pool.length) {
-          toast("请先添加题目，或切换自我介绍进行自由训练。");
+          toast(uiText("请先添加题目，或切换自我介绍进行自由训练。"));
           return;
         }
         drawQuestion();
@@ -2958,11 +3027,11 @@ document.addEventListener("click", async (event) => {
     }
     if (a === "timer-reset") {
       if (train.running) {
-        toast("请先暂停训练，再重置计时。");
+        toast(uiText("请先暂停训练，再重置计时。"));
         return;
       }
       if (train.attachmentIds.length) {
-        toast("本次含已保存录音，请先完成复盘再开始新训练。");
+        toast(uiText("本次含已保存录音，请先完成复盘再开始新训练。"));
         return;
       }
       train.elapsed = 0;
@@ -2977,7 +3046,7 @@ document.addEventListener("click", async (event) => {
     if (a === "finish-training") return await finishTraining();
     if (a === "add-actual") {
       if (!flushEditor(true) || !editor.saved) {
-        toast("先选择单位与岗位。");
+        toast(uiText("先选择单位与岗位。"));
         return;
       }
       editor.row.questions = [
@@ -3008,7 +3077,7 @@ document.addEventListener("click", async (event) => {
         $("#entity-form").elements.versionName.value = h.versionName;
       flushEditor(true);
       refreshEditor();
-      toast("历史内容已成为当前版本，原有快照仍保留。");
+      toast(uiText("历史内容已成为当前版本，原有快照仍保留。"));
       return;
     }
     if (a === "export") return await exportAll();
@@ -3032,8 +3101,8 @@ document.addEventListener("click", async (event) => {
       const result = supported && (await navigator.storage.persist());
       toast(
         result
-          ? "浏览器已允许持久存储。"
-          : "浏览器暂未授予持久存储，定期导出备份仍然重要。",
+          ? uiText("浏览器已允许持久存储。")
+          : uiText("浏览器暂未授予持久存储，定期导出备份仍然重要。"),
       );
       storageEstimate();
       return;
@@ -3044,7 +3113,7 @@ document.addEventListener("click", async (event) => {
         await installPrompt.userChoice;
         installPrompt = null;
         render();
-      } else toast("请在浏览器菜单中选择「安装应用」或「添加到主屏幕」。");
+      } else toast(uiText("请在浏览器菜单中选择「安装应用」或「添加到主屏幕」。"));
       return;
     }
     if (a === "download-attachment") {
@@ -3080,11 +3149,11 @@ document.addEventListener("click", async (event) => {
     if (a === "resolve-conflict") {
       const candidate = structuredClone(state);
       const conflict = candidate.conflicts.find((c) => c.id === target.dataset.id);
-      if (!conflict) throw new Error("此冲突版本已不存在，请刷新后重试。");
+      if (!conflict) throw new Error(uiText("此冲突版本已不存在，请刷新后重试。"));
       const current = conflict.collection === "settings"
         ? candidate.settings
         : candidate[conflict.collection].find((row) => row.id === conflict.entityId);
-      if (!current) throw new Error("原记录已不在当前档案，请先在垃圾箱恢复记录再处理冲突。");
+      if (!current) throw new Error(uiText("原记录已不在当前档案，请先在垃圾箱恢复记录再处理冲突。"));
       const saved = structuredClone(current);
       if (conflict.collection === "settings") candidate.settings = structuredClone(conflict.incoming);
       else {
@@ -3104,7 +3173,7 @@ document.addEventListener("click", async (event) => {
         state = candidate;
         saveError = false;
         render();
-        toast("已采用导入版本；替换前的本机快照仍在冲突区。");
+        toast(uiText("已采用导入版本；替换前的本机快照仍在冲突区。"));
       } finally {
         endWorkspaceTask(task);
       }
@@ -3157,12 +3226,12 @@ document.addEventListener("input", (event) => {
       editor.undoParts = [];
       $(".composition-undo")?.remove();
       const list = $("[data-composition-list]");
-      if (list) list.innerHTML = '<p class="form-help">当前为手写全文。添加卡片时会保留这段内容，再追加新的分段。</p>';
+      if (list) list.innerHTML = `<p class="form-help">${uiText("当前为手写全文。添加卡片时会保留这段内容，再追加新的分段。")}</p>`;
       const count = $("[data-composition-count]");
-      if (count) count.textContent = "0 段";
+      if (count) count.textContent = uiText("0 段");
     }
     clearTimeout(editTimeout);
-    setSave("正在编辑…");
+    setSave(uiText("正在编辑…"));
     editTimeout = setTimeout(() => flushEditor(), 400);
     return;
   }
@@ -3185,7 +3254,7 @@ document.addEventListener("change", async (event) => {
   try {
     if (el.matches("[data-accent-hex]")) {
       if (!setCurrentAccent(el.value)) {
-        el.setCustomValidity("请输入 #RRGGBB 格式的颜色代码。");
+        el.setCustomValidity(uiText("请输入 #RRGGBB 格式的颜色代码。"));
         el.reportValidity();
       }
       return;
@@ -3242,7 +3311,7 @@ document.addEventListener("change", async (event) => {
       const field = el.dataset.opportunityScore;
       const id = el.dataset.jobId;
       const value = Number(el.value);
-      if (!["personalIntent", "employerIntent"].includes(field) || !get("jobs", id) || !Number.isInteger(value) || value < 0 || value > 100) throw new Error("意向分必须为 0—100");
+      if (!["personalIntent", "employerIntent"].includes(field) || !get("jobs", id) || !Number.isInteger(value) || value < 0 || value > 100) throw new Error(uiText("意向分必须为 0—100"));
       const candidate = structuredClone(state);
       const index = candidate.jobs.findIndex((job) => job.id === id);
       candidate.jobs[index] = touch(candidate.jobs[index], { [field]: value });
@@ -3260,7 +3329,7 @@ document.addEventListener("change", async (event) => {
       return;
     }
     if (el.name === "knowledgeKind" && el.closest("#agenda-form")) {
-      el.form.elements.knowledgeId.innerHTML = agendaKnowledgeOptions(el.value);
+      el.form.elements.knowledgeId.innerHTML = withDisplayLabels(() => agendaKnowledgeOptions(el.value));
       return;
     }
     if (el.name === "interviewId" && el.closest("#agenda-form") && el.value && !el.form.elements.companyId.value) {
@@ -3286,7 +3355,7 @@ document.addEventListener("change", async (event) => {
         clearTimeout(editTimeout);
         if (editor.kind === "jobs" && el.name === "companyId" && el.value) {
           const selected = get("companies", el.value);
-          if (selected) el.form.elements.companyName.value = selected.name;
+          if (selected) el.form.elements.companyName.value = displayedArchive().companies.find(item => item.id === selected.id)?.name || selected.name;
         }
         const patch = collectEditor();
         if (editor.kind === "jobs") {
@@ -3315,7 +3384,7 @@ document.addEventListener("change", async (event) => {
           state.sessions.some((i) => i.jobId === editor.id))
       ) {
         el.value = editor.row.companyId;
-        toast("此岗位已有关联记录，请为另一个单位新建岗位。");
+        toast(uiText("此岗位已有关联记录，请为另一个单位新建岗位。"));
         return;
       }
       if (el.name === "companyId" && editor.kind === "interviews") {
@@ -3324,7 +3393,7 @@ document.addEventListener("change", async (event) => {
           state.jobs.filter((j) => j.companyId === el.value),
           "",
           "title",
-          "请选择岗位",
+          uiText("请选择岗位"),
         );
       }
       flushEditor();
@@ -3343,7 +3412,7 @@ document.addEventListener("change", async (event) => {
       ].includes(el.id) &&
       trainingLocked()
     ) {
-      toast("本次训练尚未结束，请先完成复盘再调整范围。");
+      toast(uiText("本次训练尚未结束，请先完成复盘再调整范围。"));
       render();
       return;
     }
@@ -3450,9 +3519,9 @@ document.addEventListener("submit", async (event) => {
         .filter((x) => x.trim())) {
         const [key, rest] = line.split("=");
         if (["__proto__", "constructor", "prototype"].includes(key?.trim()))
-          throw new Error("关键词不能使用保留字段名");
+          throw new Error(uiText("关键词不能使用保留字段名"));
         if (!key?.trim() || !rest?.trim())
-          throw new Error("同义词每行格式：关键词 = 同义词 | 同义词");
+          throw new Error(uiText("同义词每行格式：关键词 = 同义词 | 同义词"));
         synonyms[key.trim()] = rest
           .split("|")
           .map((x) => x.trim())
@@ -3464,7 +3533,7 @@ document.addEventListener("submit", async (event) => {
         .map((line) => {
           const [name, keys] = line.split("=");
           if (!name?.trim() || !keys?.trim())
-            throw new Error("分类规则每行格式：类别 = 关键词 | 关键词");
+            throw new Error(uiText("分类规则每行格式：类别 = 关键词 | 关键词"));
           return {
             name: name.trim(),
             keywords: keys
@@ -3473,7 +3542,11 @@ document.addEventListener("submit", async (event) => {
               .filter(Boolean),
           };
         });
-      state.settings.keywords = [
+      // Keep untouched sample rules byte-for-byte, even when another field
+      // in the form is edited. Localized labels are never scoring inputs.
+      const changed = name => activeWorkspace !== "demo" || !inEnglish() ||
+        editedControl(form.elements[name]);
+      if (changed("keywords")) state.settings.keywords = [
         ...new Set(
           String(f.get("keywords"))
             .split(/[,，\n]/)
@@ -3481,10 +3554,10 @@ document.addEventListener("submit", async (event) => {
             .filter(Boolean),
         ),
       ];
-      state.settings.synonyms = synonyms;
-      state.settings.classifiers = classifiers;
-      await persist();
-      toast("匹配规则已保存。");
+      if (changed("synonyms")) state.settings.synonyms = synonyms;
+      if (changed("classifiers")) state.settings.classifiers = classifiers;
+      await persistSettings(form);
+      toast(uiText("匹配规则已保存。"));
       return;
     }
     if (form.id === "public-rule-form") {
@@ -3494,7 +3567,7 @@ document.addEventListener("submit", async (event) => {
           .filter((x) => x.trim())
           .map((line) => {
             const [id, name, w] = line.split(/[,，]/).map((x) => x.trim());
-            return { id, name, weight: Number(w) };
+            return { id, name: storedDimensionName(state.settings.publicDimensions || DEFAULT_PUBLIC_DIMENSIONS,id,name), weight: Number(w) };
           });
       const candidate = structuredClone(state);
       candidate.settings.publicDimensions = dimensions;
@@ -3511,8 +3584,8 @@ document.addEventListener("submit", async (event) => {
       );
       validateState(candidate);
       state = candidate;
-      await persist();
-      toast("公招规则已保存。");
+      await persistSettings(form);
+      toast(uiText("公招规则已保存。"));
       return;
     }
     if (form.id === "dimension-form") {
@@ -3524,13 +3597,13 @@ document.addEventListener("submit", async (event) => {
             const [id, name, w] = line.split(/[,，]/).map((x) => x.trim());
             const weight = Number(w);
             if (!id || !name || !Number.isFinite(weight) || weight < 0)
-              throw new Error("评分维度格式：稳定 ID, 名称, 非负权重");
-            return { id, name, weight };
+              throw new Error(uiText("评分维度格式：稳定 ID, 名称, 非负权重"));
+            return { id, name: storedDimensionName(state.settings.dimensions,id,name), weight };
           });
       if (!dimensions.length || !dimensions.some((d) => d.weight > 0))
-        throw new Error("请至少保留一个权重大于 0 的维度");
+        throw new Error(uiText("请至少保留一个权重大于 0 的维度"));
       if (new Set(dimensions.map((d) => d.id)).size !== dimensions.length)
-        throw new Error("维度 ID 不能重复");
+        throw new Error(uiText("维度 ID 不能重复"));
       const stageScores = Object.fromEntries(
         statuses.map((s) => [s, Number(f.get("stage-" + s))]),
       );
@@ -3547,8 +3620,8 @@ document.addEventListener("submit", async (event) => {
       };
       validateState(candidate);
       state = candidate;
-      await persist();
-      toast("评分规则已保存。");
+      await persistSettings(form);
+      toast(uiText("评分规则已保存。"));
       return;
     }
   } catch (e) {
@@ -3648,16 +3721,16 @@ async function start() {
     else releaseStartupFallback();
     if ("serviceWorker" in navigator) {
       try {
-        await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.register(publicFile("sw.js"));
       } catch (e) {
-        toast("离线资源准备失败，请保留网络并刷新重试。");
+        toast(uiText("离线资源准备失败，请保留网络并刷新重试。"));
       }
     }
   } catch (e) {
     if (window.nextRoundStartup) { window.nextRoundStartup.fail(e); return; }
     releaseStartupFallback();
     $("#app").innerHTML =
-      `<div class="boot"><h1>本地档案暂时无法打开</h1><p class="trace">${esc(e.message)}</p><p class="trace">请保留浏览器数据，关闭其他旧窗口后重试。</p><button type="button" class="btn" onclick="location.reload()">重新打开</button></div>`;
+      `<div class="boot"><h1>${uiText("本地档案暂时无法打开")}</h1><p class="trace">${esc(e.message)}</p><p class="trace">${uiText("请保留浏览器数据，关闭其他旧窗口后重试。")}</p><button type="button" class="btn" onclick="location.reload()">${uiText("重新打开")}</button></div>`;
   }
 }
 start();
@@ -3666,47 +3739,45 @@ function globalSearch() {
   const sections = [
     [
       "companies",
-      "关联公司信息",
+      uiText("关联公司信息"),
       (r) => `${r.name} ${r.facts || ""} ${r.claims || ""}`,
     ],
     [
       "jobs",
-      "岗位档案",
+      uiText("岗位档案"),
       (r) => `${r.title} ${r.jd || ""} ${companyName(r.companyId)}`,
     ],
     [
       "questions",
-      "面试题库",
+      uiText("面试题库"),
       (r) => `${r.text} ${r.answer || ""} ${(r.tags || []).join(" ")}`,
     ],
-    ["scripts", "介绍底稿", (r) => `${r.title} ${r.content || ""}`],
+    ["scripts", uiText("介绍底稿"), (r) => `${r.title} ${r.content || ""}`],
     [
       "interviews",
-      "面试档案",
+      uiText("面试档案"),
       (r) =>
         `${companyName(r.companyId)} ${jobName(r.jobId)} ${r.transcript || ""} ${r.feedback || ""} ${(r.questions || []).map((q) => q.text).join(" ")}`,
     ],
-    ["sessions", "训练记录", (r) => `${r.title} ${r.notes || ""}`],
+    ["sessions", uiText("训练记录"), (r) => `${r.title} ${r.notes || ""}`],
   ];
   return (
     pageHead(
-      "搜索您的档案",
-      "单位、岗位材料、题库、底稿与复盘，在当前档案空间内关联。",
+      uiText("搜索您的档案"),
+      uiText("单位、岗位材料、题库、底稿与复盘，在当前档案空间内关联。"),
     ) +
-    `<div class="toolbar"><div class="field-search">${icon("search")}<input id="global-search" placeholder="输入单位、职位、问题或关键词…" aria-label="搜索所有档案" value="${esc(view.search)}"></div></div>${
-      term
+    `<div class="toolbar"><div class="field-search">${icon("search")}<input id="global-search" placeholder="${uiText("输入单位、职位、问题或关键词…")}" aria-label="${uiText("搜索所有档案")}" value="${esc(view.search)}"></div></div>${term
         ? sections
             .map(([kind, title, text]) => {
               const rows = state[kind].filter((r) =>
                 text(r).toLowerCase().includes(term),
               );
               return rows.length
-                ? `<section style="margin-top:25px"><div class="section-heading"><h2>${title}</h2><span class="muted">${rows.length} 条</span></div><div class="list-panel">${rows.map((r) => `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="${kind}" data-id="${esc(r.id)}">${esc(r.name || r.title || r.text || `${companyName(r.companyId)} · ${r.round || "面试"}`)}</button><p class="trace">${esc(text(r).slice(0, 120))}</p></div>${icon("arrow")}</div>`).join("")}</div></section>`
+                ? `<section style="margin-top:25px"><div class="section-heading"><h2>${title}</h2><span class="muted">${uiText("{0} 条", rows.length)}</span></div><div class="list-panel">${rows.map((r) => `<div class="row"><div class="grow"><button type="button" class="row-title" data-action="edit" data-kind="${kind}" data-id="${esc(r.id)}">${esc(r.name || r.title || r.text || `${companyName(r.companyId)} · ${r.round || uiText("面试")}`)}</button><p class="trace">${esc(text(r).slice(0, 120))}</p></div>${icon("arrow")}</div>`).join("")}</div></section>`
                 : "";
             })
-            .join("") || empty("没有匹配的档案", "尝试其他关键词。")
-        : empty("从一个关键词开始", "搜索内容完全在本机处理。")
-    }`
+            .join("") || empty(uiText("没有匹配的档案"), uiText("尝试其他关键词。"))
+        : empty(uiText("从一个关键词开始"), uiText("搜索内容完全在本机处理。"))}`
   );
 }
 

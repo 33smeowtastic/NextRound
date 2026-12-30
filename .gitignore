@@ -11,6 +11,8 @@
 !/RELEASE-NOTES.md
 !/THIRD-PARTY-NOTICES.md
 !/app.js
+!/bf-visitor.css
+!/bf-visitor.js
 !/card-tags.js
 !/chrome-review.css
 !/content-cards.js
@@ -19,6 +21,7 @@
 !/corner-ui.js
 !/db.js
 !/duality.css
+!/guide-controls.js
 !/help-ui.css
 !/help-ui.js
 !/icons.js
@@ -26,6 +29,9 @@
 !/knowledge-guide.js
 !/knowledge-ui.css
 !/knowledge-ui.js
+!/language.js
+!/language-route.js
+!/manifest.en.webmanifest
 !/manifest.webmanifest
 !/opportunity-ui.js
 !/opportunity.js
@@ -44,6 +50,7 @@
 !/shell-ui.css
 !/shell-ui.js
 !/sitemap.xml
+!/site-legal.js
 !/startup.css
 !/startup.js
 !/style.css
@@ -132,11 +139,14 @@
 /en/**
 !/en/**/
 !/en/index.html
+!/en/app/index.html
 !/examples/
 /examples/**
 !/examples/**/
 !/examples/interview-prep.json
 !/examples/interview-prep.md
+!/examples/interview-prep.en.json
+!/examples/interview-prep.en.md
 !/scripts/
 /scripts/**
 !/scripts/**/
@@ -178,6 +188,7 @@
 !/tests/script-history.test.js
 !/tests/seo-visibility-browser.mjs
 !/tests/seo.test.js
+!/tests/language.test.js
 !/tests/theme-accent-browser.mjs
 !/tests/theme-accent.test.js
 !/tests/settings-ai-archive-browser.mjs

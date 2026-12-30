@@ -29,3 +29,20 @@ test('the actual public fixture reimports without duplicates and round-trips thr
  const restored=await importBackup(exportBackup(first.state),blankState(),{workspace:'formal',mode:'replace'});
  assert.deepEqual(restored.state,first.state);
 });
+
+test('the English sample imports separately without overwriting Chinese answers or changing schema tokens',()=>{
+ const en=JSON.parse(readFileSync(new URL('../examples/interview-prep.en.json',import.meta.url),'utf8'));
+ const guide=readFileSync(new URL('../examples/interview-prep.en.md',import.meta.url),'utf8');
+ const zh=mergeUnifiedImport(example,blankState());
+ const result=mergeUnifiedImport(en,zh.state);
+ assert.equal(parseUnifiedImport(en).schemaVersion,'next-round-unified-1.2');
+ assert.equal(result.report.added,3);
+ assert.equal(result.report.conflicts,0);
+ assert.equal(validateState(result.state),true);
+ assert.equal(result.state.questions.length,6);
+ assert.deepEqual(result.state.questions.filter(q=>q.answer.startsWith('[Fictional sample]')).map(q=>q.difficulty),['天堂','人间','地狱']);
+ for (const q of en.questions) assert.ok(guide.includes(q.question)&&guide.includes(q.answer));
+ const again=mergeUnifiedImport(en,result.state);
+ assert.equal(again.report.added,0);
+ assert.equal(again.report.unchanged,3);
+});

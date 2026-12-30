@@ -1,4 +1,10 @@
-# NextRound 1.1.0 — 自选主题色与资料整理 / Custom accents and preparation
+# NextRound 1.1.1 — 检索与导航 / Search and navigation
+
+首页和中英文说明使用各自的标题和描述，标明骨汤造物所发布者身份。关闭脚本仍可进入两份说明。 / The home page and guides have distinct titles and descriptions. Both guides identify Brothforge and remain available without JavaScript.
+
+访客设置整合灯光、环境动效、分享和反馈，声音独立开关。说明页在设置中切换语言，页脚直达相应语言的版权、服务条款、隐私政策、退款政策和联系页。 / Visitor settings group lighting, motion, sharing and feedback. Sound has its own switch. The guides offer a language switch and direct links to copyright, terms of service, privacy, refund and contact pages in each language.
+
+## NextRound 1.1.0 — 自选主题色与资料整理 / Custom accents and preparation
 
 - 正式站点 / Site: https://nextround.apps.brothforge.com/
 - 版本分支 / Version branch: `codex/release-v1.1.0`.

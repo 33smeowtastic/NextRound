@@ -1,5 +1,7 @@
 /* A small independent boot surface also survives failure of the app module. */
 (() => {
+  if (document.documentElement.dataset.redirecting) return;
+  const english = document.documentElement.lang === "en";
   const screen = document.querySelector("#startup-loading");
   const app = document.querySelector("#app");
   if (!screen || !app) return;
@@ -82,11 +84,11 @@
     progress.hidden = true;
     number.hidden = true;
     message.textContent = archive
-      ? "本地档案暂时无法打开"
-      : "页面暂时未能完成加载";
+      ? (english ? "Local records are unavailable" : "本地档案暂时无法打开")
+      : (english ? "This page couldn’t finish loading" : "页面暂时未能完成加载");
     note.textContent = archive
-      ? "请保留浏览器数据，关闭其他旧窗口后重试。"
-      : "请检查本地服务或网络，再重新打开。";
+      ? (english ? "Keep your browser data. Close older windows and try again." : "请保留浏览器数据，关闭其他旧窗口后重试。")
+      : (english ? "Check your connection or local service and reopen the app." : "请检查本地服务或网络，再重新打开。");
     detail.textContent = error?.message || "";
     detail.hidden = !detail.textContent;
     retry.hidden = false;
@@ -114,8 +116,8 @@
   slowTimer = setTimeout(() => {
     if (finished || failed) return;
     note.textContent = appReady
-      ? "画面仍在准备中，您可以继续等待或先进入。"
-      : "准备时间较长，可以继续等待或重新打开。";
+      ? (english ? "The scene is still loading. Wait or enter now." : "画面仍在准备中，您可以继续等待或先进入。")
+      : (english ? "This is taking a while. You can keep waiting or reopen the app." : "准备时间较长，可以继续等待或重新打开。");
     retry.hidden = false;
     proceed.hidden = !appReady;
   }, 10000);
@@ -169,14 +171,14 @@
     if (document.fonts?.ready)
       tasks.push(document.fonts.ready.then(() => true));
     let completed = 0;
-    update(40, "正在准备画面");
+    update(40, (english ? "Loading scene" : "正在准备画面"));
     const results = await Promise.all(
       tasks.map(async (task) => {
         const result = await task.catch(() => false);
         completed++;
         update(
           40 + (60 * completed) / Math.max(1, tasks.length),
-          "正在准备画面",
+          (english ? "Loading scene" : "正在准备画面"),
         );
         return result;
       }),
@@ -184,18 +186,18 @@
     if (finished || failed) return;
     if (results.some((result) => !result)) {
       clearTimeout(slowTimer);
-      message.textContent = "部分画面未能加载";
-      note.textContent = "档案已打开，可重试加载画面或先进入。";
+      message.textContent = (english ? "Some visuals didn’t load" : "部分画面未能加载");
+      note.textContent = (english ? "Records opened. Retry the visuals or enter now." : "档案已打开，可重试加载画面或先进入。");
       retry.hidden = false;
       proceed.hidden = false;
       return;
     }
-    update(100, "准备就绪");
+    update(100, (english ? "Ready" : "准备就绪"));
     requestAnimationFrame(() => requestAnimationFrame(leave));
   }
   window.nextRoundStartup = {
-    modulesReady: () => update(15, "正在打开本地档案"),
-    archiveReady: () => update(40, "正在准备画面"),
+    modulesReady: () => update(15, (english ? "Opening local records" : "正在打开本地档案")),
+    archiveReady: () => update(40, (english ? "Loading scene" : "正在准备画面")),
     reveal,
     fail: (error) => fail(error, true),
   };

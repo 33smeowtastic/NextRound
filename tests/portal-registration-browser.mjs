@@ -1,4 +1,4 @@
-import { chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
+import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } from "./browser-support.mjs";
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, readFile, copyFile } from 'node:fs/promises';
 const out = await testOutput(import.meta.url); await mkdir(out,{recursive:true});
@@ -6,7 +6,7 @@ const file = n => artifactPath(n, out);
 const report={date:new Date().toISOString(),checks:[],layouts:[],errors:[],realPhoneVerified:false};
 const check=(v,s)=>{assert.ok(v,s);report.checks.push(s)};
 const b=await chromium.launch({headless:true,executablePath:process.env.NEXTROUND_BROWSER,args:['--disable-gpu','--mute-audio']});
-const c=await b.newContext({viewport:{width:507,height:764},reducedMotion:'reduce'});const p=await c.newPage();
+const c=await b.newContext({locale:'en-US',viewport:{width:507,height:764},reducedMotion:'reduce'});const p=await c.newPage();
 p.on('pageerror',e=>report.errors.push(e.message));
 const ready=async()=>{await p.locator('html:not([data-starting])').waitFor();await p.evaluate(()=>document.fonts.ready)};
 const measure=()=>p.evaluate(()=>{
@@ -16,7 +16,7 @@ const measure=()=>p.evaluate(()=>{
 });
 try{
  for (const [preference, expectedTheme] of [[null,'light'],['dark','dark'],['light','light'],['invalid','light']]) {
-  const context = await b.newContext({viewport:{width:390,height:844},colorScheme:'dark',reducedMotion:'reduce'});
+  const context = await b.newContext({locale:'zh-CN',viewport:{width:390,height:844},colorScheme:'dark',reducedMotion:'reduce'});
   const page = await context.newPage();
   page.on('pageerror',e=>report.errors.push(e.message));
   if (preference !== null) await context.addInitScript(value=>localStorage.setItem('nextround-theme',value),preference);
@@ -26,7 +26,7 @@ try{
   try {
    await page.goto(baseUrl,{waitUntil:'commit'});
    await page.locator('#startup-loading').waitFor({state:'visible'});
-   await page.waitForFunction(()=>!!document.querySelector('link[href="./startup.css"]').sheet);
+   await page.waitForFunction(url=>[...document.querySelectorAll('link[rel=stylesheet]')].some(link=>link.href===url&&link.sheet),new URL('startup.css',baseUrl).href);
    const initial = await page.evaluate(()=>({theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.querySelector('#startup-loading')).backgroundColor,chrome:document.querySelector('meta[name="theme-color"]').content,outline:getComputedStyle(document.querySelector('.startup-mark g path')).stroke,highlight:getComputedStyle(document.querySelector('.startup-mark>path')).stroke,progress:getComputedStyle(document.querySelector('[data-startup-fill]')).backgroundColor}));
    check(initial.theme===expectedTheme, `Preference ${preference}: theme is resolved before app initialization, independent of dark OS setting`);
    check(initial.bg==='rgb(16, 16, 16)', `Preference ${preference}: loading surface stays dark regardless of the saved application theme`);
@@ -40,14 +40,16 @@ try{
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-390.png')});
   } finally {releaseApp();await context.close()}
  }
- await p.goto(baseUrl);await ready();
+ await p.goto(baseUrl);await p.waitForURL(new URL('en/app/',baseUrl).href);await ready();
+ check(await p.locator('html').getAttribute('lang')==='en','English first visit enters the nested application document');
+ check(await p.evaluate(url=>[...document.styleSheets].some(sheet=>sheet.href===url),new URL('startup.css',baseUrl).href),'English application loads the shared startup stylesheet');
  check(await p.locator('body.theme-light').count()===1,'A fresh archive defaults to the Heaven world');
- check(await p.locator('.site-controls>button').first().getAttribute('data-action')==='toggle-theme','Home lamp is the first toolbar action');
+ assert.deepEqual(await p.locator('.site-controls .bfv-bar button').evaluateAll(nodes=>nodes.map(n=>n.dataset.bfv)),['sound','settings']);
  for(const [w,h]of [[320,764],[390,844],[507,764],[1280,697],[1440,900]]){
   await p.setViewportSize({width:w,height:h});
   const states=[];
   for(const theme of ['light','dark']){
-   if(!await p.locator('body.theme-'+theme).count())await p.locator('[data-action="toggle-theme"]').click();
+   if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
    const icon=await p.locator('.theme-toggle svg').innerHTML();
    check(theme==='light'?icon.includes('<circle'):icon.includes('A8.5'),`${w}px ${theme}: current sun/moon icon is present`);
    const m=await measure();states.push(m);
@@ -60,18 +62,18 @@ try{
  }
  await p.setViewportSize({width:507,height:764});
  for(const theme of ['light','dark']){
-  if(!await p.locator('body.theme-'+theme).count())await p.locator('[data-action="toggle-theme"]').click();
+  if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
   await p.reload();await ready();
   const icon=await p.locator('.theme-toggle svg').innerHTML();
   check(theme==='light'?icon.includes('<circle'):icon.includes('A8.5'),`${theme}: first render after reload has the actual sun/moon icon`);
  }
  await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
- const expected=['duality.css?v=guide-polish-20261025','review-ui.css?v=guide-polish-20261025','chrome-review.css?v=guide-polish-20261025','knowledge-guide.js','paired-bgm.js','portal-motion.js?v=guide-polish-20261025','assets/v3-portal/angel-cutout.png','assets/v3-portal/demon-cutout.png','assets/v3-portal/wizard-cutout.png','assets/audio/hermetic-geometry-heaven.mp3','assets/audio/hermetic-geometry-hell.mp3','assets/通用AI面试训练协议_公开版_V1.0.md'];
+ const expected=['bf-visitor.css','bf-visitor.js','site-legal.js','guide-controls.js','duality.css?v=guide-polish-20261025','review-ui.css?v=guide-polish-20261025','chrome-review.css?v=guide-polish-20261025','knowledge-guide.js','paired-bgm.js','portal-motion.js?v=guide-polish-20261025','assets/v3-portal/angel-cutout.png','assets/v3-portal/demon-cutout.png','assets/v3-portal/wizard-cutout.png','assets/audio/hermetic-geometry-heaven.mp3','assets/audio/hermetic-geometry-hell.mp3','assets/通用AI面试训练协议_公开版_V1.0.md'];
  const workerResponse=await p.request.get(new URL('sw.js',baseUrl).href);
  assert.equal(workerResponse.status(),200);
  const workerText=await workerResponse.text(),cacheName=workerText.match(/const CACHE\s*=\s*["']([^"']+)["']/)?.[1];
  assert.ok(cacheName,'The target Service Worker declares its cache name');
- const cached=await p.evaluate(async({urls,cacheName})=>{const names=await caches.keys();if(!names.includes(cacheName))return urls.map(url=>({url,ok:false}));const cache=await caches.open(cacheName);return Promise.all(urls.map(async url=>({url,ok:!!await cache.match(new URL(url,location.href).href)})))},{urls:expected,cacheName});
+ const cached=await p.evaluate(async({urls,cacheName,baseUrl})=>{const names=await caches.keys();if(!names.includes(cacheName))return urls.map(url=>({url,ok:false}));const cache=await caches.open(cacheName);return Promise.all(urls.map(async url=>({url,ok:!!await cache.match(new URL(url,baseUrl).href)})))},{urls:[...expected,'en/app/','startup.css'],cacheName,baseUrl});
  check(cached.every(x=>x.ok),'Latest shell cache includes scene, both stems, guide, protocol and final CSS');report.cache=cached;
  await c.setOffline(true);await p.reload();await ready();
  check((await measure()).decoded,'A real offline reload decodes all three independent figures');
@@ -85,14 +87,14 @@ try{
  await p.screenshot({path:file('guide-offline-507.png')});
  await p.locator('.sidebar>.nav a[href="#/train"]').click();await p.locator('.training-stage').waitFor();
  for(const theme of ['dark','light']){
-  if(!await p.locator('body.theme-'+theme).count())await p.locator('.side-utilities [data-action="toggle-theme"]').click();
+  if(!await p.locator('body.theme-'+theme).count())await toggleVisitorPreference(p);
   const art=await p.locator('.training-stage').evaluate(async node=>{
    const url=getComputedStyle(node).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)[1];
    const image=new Image();image.src=url;await image.decode();return {path:new URL(url).pathname,decoded:image.naturalWidth>0};
   });
   check(art.decoded&&art.path.endsWith(theme==='light'?'/angel-cutout.png':'/demon-cutout.png'),`${theme}: offline training decodes the current themed homepage figure`);
  }
- check(!await p.evaluate(async cacheName=>!!await (await caches.open(cacheName)).match(new URL('assets/v3/threshold.jpg',location.href).href),cacheName),'Latest offline cache excludes the retired unified artwork');
+ check(!await p.evaluate(async({cacheName,baseUrl})=>!!await (await caches.open(cacheName)).match(new URL('assets/v3/threshold.jpg',baseUrl).href),{cacheName,baseUrl}),'Latest offline cache excludes the retired unified artwork');
  check(report.errors.length===0,'No browser runtime errors in the final integration run');
  report.result='PASS';await writeFile(new URL('VERIFICATION.json',out),JSON.stringify(report,null,2));
  console.log(JSON.stringify({checks:report.checks.length,result:report.result,errors:report.errors}));

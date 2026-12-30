@@ -25,9 +25,24 @@ const namedDialog=async(page,id)=>{
  return dialog;
 };
 const noOverflow=async(page,label)=>check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+': no document horizontal overflow');
+const decisionTags=async(page,language,labels)=>{
+ const palette=await page.evaluate(({green,red})=>{
+  const tags=[...document.querySelectorAll('.opportunity-tags .badge')];
+  const actual={green:tags.find(tag=>tag.textContent.trim()===green),red:tags.find(tag=>tag.textContent.trim()===red)};
+  const row=document.querySelector('.opportunity-tags');
+  const probes=['yellow','blue'].map(color=>{const tag=document.createElement('span');tag.className=`badge ${color}`;tag.textContent=`${color} test`;row.append(tag);return tag});
+  const style=tag=>tag&&{background:getComputedStyle(tag).backgroundColor,color:getComputedStyle(tag).color,border:getComputedStyle(tag).borderColor};
+  const result=Object.fromEntries([...Object.entries(actual),...probes.map(tag=>[tag.classList[1],tag])].map(([color,tag])=>[color,style(tag)]));
+  probes.forEach(tag=>tag.remove());return result;
+ },labels);
+ check(palette.green?.background==='rgb(231, 237, 223)'&&palette.green.color==='rgb(77, 104, 77)', language+': light decision card keeps favorable tags green');
+ check(palette.red?.background==='rgb(244, 228, 229)'&&palette.red.color==='rgb(145, 62, 73)', language+': light decision card keeps risk tags red');
+ check(palette.yellow?.background==='rgb(241, 233, 211)'&&palette.yellow.color==='rgb(121, 93, 46)', language+': light decision card keeps pending risks yellow');
+ check(palette.blue?.background==='rgb(231, 237, 241)'&&palette.blue.color==='rgb(73, 100, 123)', language+': light decision card keeps reference tags blue');
+};
 try{
  for(const theme of ['dark','light']){
-  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  const context=await browser.newContext({locale:'zh-CN',viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   await context.addInitScript(theme=>{if(location.protocol==='http:'||location.protocol==='https:')localStorage.setItem('nextround-theme',theme)},theme);
   const page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));
   await page.goto(new URL('core.js',baseUrl).href);
@@ -35,24 +50,13 @@ try{
   await page.goto(new URL('#/settings',baseUrl).href);await ready(page);
   check(await page.locator('.side-utilities a[href="#/settings"]').getAttribute('aria-current')==='page',theme+': direct settings navigation announces the current page on first render');
   await page.goto(baseUrl);await ready(page);
+  check(await page.locator('html').getAttribute('lang')==='zh-CN',theme+': Chinese first visit selects the Chinese page');
   check(await page.locator('main.portal').count()===1,theme+': homepage has one main landmark');
   await axe(page,theme+' homepage');
   await page.locator('[data-action=demo]').click();await page.locator('.shell').waitFor();
   if(theme==='light'){
    await page.setViewportSize({width:1440,height:900});await route(page,'decision');
-   const palette=await page.evaluate(()=>{
-    const tags=[...document.querySelectorAll('.opportunity-tags .badge')];
-    const actual={green:tags.find(tag=>tag.textContent.trim()==='双休'),red:tags.find(tag=>tag.textContent.trim()==='通勤较远')};
-    const row=document.querySelector('.opportunity-tags');
-    const probes=['yellow','blue'].map(color=>{const tag=document.createElement('span');tag.className=`badge ${color}`;tag.textContent=`${color} test`;row.append(tag);return tag});
-    const style=tag=>tag&&{background:getComputedStyle(tag).backgroundColor,color:getComputedStyle(tag).color,border:getComputedStyle(tag).borderColor};
-    const result=Object.fromEntries([...Object.entries(actual),...probes.map(tag=>[tag.classList[1],tag])].map(([color,tag])=>[color,style(tag)]));
-    probes.forEach(tag=>tag.remove());return result;
-   });
-   check(palette.green?.background==='rgb(231, 237, 223)'&&palette.green.color==='rgb(77, 104, 77)', 'light decision card keeps favorable tags green');
-   check(palette.red?.background==='rgb(244, 228, 229)'&&palette.red.color==='rgb(145, 62, 73)', 'light decision card keeps risk tags red');
-   check(palette.yellow?.background==='rgb(241, 233, 211)'&&palette.yellow.color==='rgb(121, 93, 46)', 'light decision card keeps pending risks yellow');
-   check(palette.blue?.background==='rgb(231, 237, 241)'&&palette.blue.color==='rgb(73, 100, 123)', 'light decision card keeps reference tags blue');
+   await decisionTags(page,'zh-CN',{green:'双休',red:'通勤较远'});
    await page.screenshot({path:artifactPath('decision-tags-light-1440.png',out),fullPage:false});
   }
   for(const width of [390,1440]){
@@ -65,10 +69,12 @@ try{
   await page.setViewportSize({width:390,height:844});await layout(page);await route(page,'knowledge');
   const scripts=page.locator('[data-tab=scripts]');await scripts.focus();await scripts.press('Enter');
   check(await scripts.getAttribute('aria-pressed')==='true'&&await scripts.evaluate(node=>node===document.activeElement),theme+': keyboard group selection keeps focus and announces pressed state after render');
-  const lamp=page.locator('.side-utilities [data-action=toggle-theme]');
+  await page.locator('[data-bfv=settings]').click();
+  const lamp=page.locator('[data-bfv-row=light] [role=switch]');
   await lamp.focus();await lamp.press('Enter');
   check(await lamp.evaluate(node=>node===document.activeElement),theme+': keyboard theme switching preserves its logical focus target');
   await lamp.click();check(await lamp.evaluate(node=>node===document.activeElement),theme+': pointer theme switching preserves its logical focus target');
+  await page.locator('[data-bfv=close]').click();
   const newScript=page.locator('[data-action=new-script]').first();await newScript.focus();await newScript.press('Enter');
   const editor=await namedDialog(page,'editor-dialog');
   check(await page.locator('#entity-form input[name=title]').evaluate(node=>node===document.activeElement),theme+': entity editor starts on its title field');
@@ -126,6 +132,14 @@ try{
   await page.screenshot({path:artifactPath('keyboard-'+theme+'-320.png',out),fullPage:false});
   await context.close();
  }
+ const english=await browser.newContext({locale:'en-US',viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+ const page=await english.newPage();page.on('pageerror',error=>report.errors.push(error.message));
+ await page.goto(baseUrl);await page.waitForURL(new URL('en/app/',baseUrl).href);await ready(page);
+ check(await page.locator('html[lang=en] body.theme-light').count()===1,'English first visit selects the English page with the default light theme');
+ await page.locator('[data-action=demo]').click();await page.locator('.shell').waitFor();await route(page,'decision');
+ await decisionTags(page,'en',{green:'Weekends off',red:'Long commute'});
+ await axe(page,'English light decision cards');
+ await english.close();
  check(report.errors.length===0,'No browser runtime errors');report.result='PASS';
 }catch(error){report.result='FAIL';report.failure=error.stack;throw error}
 finally{await writeFile(new URL('VERIFICATION.json',out),JSON.stringify(report,null,2));await browser.close();console.log(JSON.stringify({result:report.result,checks:report.checks.length,axeScans:report.axe.length,manualReviewRequired:report.manualReviewRequired,errors:report.errors,failure:report.failure}));}

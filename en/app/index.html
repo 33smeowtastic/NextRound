@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-starting data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="../../language-route.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101010" />
+    <script>
+      (() => {
+        let theme = "light";
+        try { if (localStorage.getItem("nextround-theme") === "dark") theme = "dark"; } catch {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <meta name="description" content="NextRound is Brothforge’s local interview practice tool. Organize questions, rehearse with a timer, record answers and back up your files.">
+    <title>NextRound | Interview practice and review · Brothforge</title>
+    <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../assets/icon-192.png" />
+    <link rel="manifest" href="../../manifest.en.webmanifest" />
+    <style id="startup-surface">
+      :root {
+        --startup-bg: #101010;
+        --startup-fg: #eee2cd;
+        --startup-muted: #b9b7b2;
+        --startup-accent: #bff55c;
+        --startup-progress: #bff55c;
+        --startup-track: #bff55c29;
+        --startup-border: #66685c;
+      }
+      html[data-starting],
+      html[data-starting] body {
+        margin: 0;
+        background: var(--startup-bg);
+        color: var(--startup-fg);
+      }
+      #startup-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: 32px 24px;
+        background: var(--startup-bg);
+        color: var(--startup-fg);
+        text-align: center;
+      }
+      #startup-loading [hidden] {
+        display: none;
+      }
+    </style>
+    <link rel="stylesheet" href="../../startup.css" />
+    <link rel="stylesheet" href="../../style.css?v=grain-4" />
+    <link rel="stylesheet" href="../../poster.css?v=guide-polish-20261025" />
+    <link rel="stylesheet" href="../../corner-ui.css?v=guide-polish-20261025" />
+    <link rel="stylesheet" href="../../shell-ui.css?v=grain-4" />
+    <link rel="stylesheet" href="../../knowledge-ui.css?v=job-v4-2" />
+    <link rel="stylesheet" href="../../help-ui.css?v=job-v4-2" />
+    <link rel="stylesheet" href="../../ui-refinements.css?v=gift-tip-light-20261028" />
+    <link rel="stylesheet" href="../../unified-import.css?v=unified-1" />
+    <link rel="stylesheet" href="../../duality.css?v=guide-polish-20261025" />
+    <link rel="stylesheet" href="../../review-ui.css?v=guide-polish-20261025" />
+    <link rel="stylesheet" href="../../chrome-review.css?v=guide-polish-20261025" />
+    <link rel="stylesheet" href="../../ui-standards.css?v=ui-standards-20261026" />
+    <link rel="stylesheet" href="../../theme-accent.css?v=accent-20261028" />
+    <link rel="stylesheet" href="../../bf-visitor.css" />
+    <noscript>
+      <style>
+        #startup-loading .startup-progress-wrap { display: none; }
+        #startup-loading .startup-note a { text-decoration: underline; text-underline-offset: .18em; }
+      </style>
+    </noscript>
+    <!-- nextround:seo:start -->
+    <link rel="canonical" href="https://nextround.apps.brothforge.com/en/app/"><link rel="alternate" hreflang="zh-CN" href="https://nextround.apps.brothforge.com/"><link rel="alternate" hreflang="en" href="https://nextround.apps.brothforge.com/en/app/"><link rel="alternate" hreflang="x-default" href="https://nextround.apps.brothforge.com/"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="NextRound"><meta property="og:locale" content="en_US"><meta property="og:title" content="NextRound | Interview practice and review · Brothforge"><meta property="og:description" content="NextRound is Brothforge’s local interview practice tool. Organize questions, rehearse with a timer, record answers and back up your files."><meta property="og:url" content="https://nextround.apps.brothforge.com/en/app/"><meta property="og:image" content="https://nextround.apps.brothforge.com/assets/icon-512.png"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://nextround.apps.brothforge.com/#app","name":"NextRound","alternateName":"下一场","url":"https://nextround.apps.brothforge.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","softwareVersion":"1.1.1","description":"NextRound is Brothforge’s local interview practice tool. Organize questions, rehearse with a timer, record answers and back up your files.","inLanguage":["zh-CN","en"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","@id":"https://www.brothforge.com/#organization","name":"骨汤造物所","alternateName":"Brothforge","url":"https://www.brothforge.com/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://nextround.apps.brothforge.com/en/app/#page","name":"NextRound | Interview practice and review · Brothforge","isPartOf":{"@id":"https://nextround.apps.brothforge.com/#website"},"url":"https://nextround.apps.brothforge.com/en/app/","description":"NextRound is Brothforge’s local interview practice tool. Organize questions, rehearse with a timer, record answers and back up your files.","inLanguage":"en","publisher":{"@id":"https://www.brothforge.com/#organization"},"about":{"@id":"https://nextround.apps.brothforge.com/#app"}}</script>
+    <!-- nextround:seo:end -->
+  </head>
+  <body>
+    <!-- THESIS: Classical layered portal with independent angel, fallen-angel and wizard cutouts. Light uses ivory, silver and antique gold; dark uses black chrome and green. Shared scene coordinates register the visible eyes, halo and portal across themes. Interview opens the local workspace; Ritual remains in construction. See DESIGN.md for the current shipped contract and docs/UI-VERIFICATION.md for evidence. -->
+    <section id="startup-loading" aria-label="Loading NextRound">
+      <svg
+        class="startup-mark"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect width="24" height="24" rx="5.25" fill="#12110f" />
+        <g stroke="#fff" stroke-linecap="round">
+          <path d="M15.5 18.694A8 8 0 1 0 8.5 18.694" stroke-width=".94" />
+          <path
+            d="M14.35 16.333A5.375 5.375 0 1 0 9.65 16.333"
+            stroke-width=".94"
+          />
+        </g>
+        <path
+          d="M9.875 19.125h4.25"
+          stroke="#bff55c"
+          stroke-width=".94"
+          stroke-linecap="round"
+        />
+      </svg>
+      <h1 class="startup-title">NextRound</h1>
+      <div class="startup-progress-wrap">
+        <div
+          class="startup-progress"
+          role="progressbar"
+          aria-label="Loading progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span data-startup-fill></span>
+        </div>
+        <div class="startup-meta">
+          <p
+            class="startup-message"
+            data-startup-message
+            role="status"
+            aria-live="polite"
+          >
+            Opening NextRound
+          </p>
+          <span class="startup-percent" data-startup-percent aria-hidden="true"
+            >0%</span
+          >
+        </div>
+      </div>
+      <p class="startup-note" data-startup-note>Prepare · Practice · Record · Review</p>
+      <p class="startup-detail" data-startup-detail hidden></p>
+      <div class="startup-actions">
+        <button type="button" data-startup-retry hidden>Reopen</button
+        ><button type="button" data-startup-continue hidden>Enter now</button>
+      </div>
+      <noscript
+        ><p class="startup-note">
+          Enable JavaScript to open your records in this browser.<br><a href="../../en/">English guide</a> · <a href="../../about/" lang="zh-CN">中文指南</a> · <a href="https://www.brothforge.com/en/">Brothforge</a>
+        </p></noscript
+      >
+      <footer class="site-legal" data-bfv-footer aria-label="Copyright, AI, terms, privacy, refunds and contact"><a class="legal-item" target="_top" href="https://www.brothforge.com/en/copyright" title="© Brothforge" aria-label="Copyright and Use · © Brothforge"><span class="legal-full">© Brothforge</span><span class="legal-short" aria-hidden="true">©</span><span class="legal-tip" aria-hidden="true">© Brothforge</span></a><span class="legal-dot" aria-hidden="true">|</span><span class="legal-item" role="note" tabindex="0" title="Includes AI-generated or AI-assisted content" aria-label="Includes AI-generated or AI-assisted content"><span class="legal-full">Includes AI-generated or AI-assisted content</span><span class="legal-short" aria-hidden="true">AI</span><span class="legal-tip" aria-hidden="true">Includes AI-generated or AI-assisted content</span></span><span class="legal-dot" aria-hidden="true">|</span><a class="legal-item" target="_top" href="https://www.brothforge.com/en/terms" title="Terms of Service" aria-label="Terms of Service"><span class="legal-full">Terms of Service</span><span class="legal-short" aria-hidden="true">Terms</span><span class="legal-tip" aria-hidden="true">Terms of Service</span></a><span class="legal-dot" aria-hidden="true">|</span><a class="legal-item" target="_top" href="https://www.brothforge.com/en/privacy" title="Privacy Policy" aria-label="Privacy Policy"><span class="legal-full">Privacy Policy</span><span class="legal-short" aria-hidden="true">Privacy</span><span class="legal-tip" aria-hidden="true">Privacy Policy</span></a><span class="legal-dot" aria-hidden="true">|</span><a class="legal-item" target="_top" href="https://www.brothforge.com/en/refund" title="Refund Policy" aria-label="Refund Policy"><span class="legal-full">Refund Policy</span><span class="legal-short" aria-hidden="true">Refunds</span><span class="legal-tip" aria-hidden="true">Refund Policy</span></a><span class="legal-dot" aria-hidden="true">|</span><a class="legal-item" target="_top" href="https://www.brothforge.com/en/contact" title="Contact the Keeper" aria-label="Contact the Keeper"><span class="legal-full">Contact the Keeper</span><span class="legal-short" aria-hidden="true">Contact</span><span class="legal-tip" aria-hidden="true">Contact the Keeper</span></a></footer>
+    </section>
+    <div id="app" inert aria-hidden="true" aria-busy="true"></div>
+    <script src="../../startup.js"></script>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input
+      id="import-file"
+      type="file"
+      accept="application/json,.json"
+      hidden
+    />
+    <input id="v4-import-file" type="file" accept="application/json,.json" hidden />
+    <input id="unified-import-file" type="file" accept="application/json,.json" hidden />
+    <script src="../../bf-visitor.js"></script>
+    <script type="module" src="../../app.js?v=guide-polish-20261025"></script>
+    <script type="module" src="../../themed-controls.js?v=unified-1"></script>
+    <script type="module" src="../../portal-motion.js?v=guide-polish-20261025"></script>
+  </body>
+</html>

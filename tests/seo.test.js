@@ -7,19 +7,58 @@ import { fileURLToPath } from "node:url";
 import { seoArtifacts, productionUrl, verificationMetadata } from "../scripts/seo.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("SEO artifacts expose matching, script-free bilingual descriptions and real application facts", async () => {
+test("the app and both guides link the same Brothforge publisher and distinguish the app language from the page language", async () => {
+  const files = await seoArtifacts(root);
+  const home = JSON.parse(files.get("seo.config.json")).siteUrl;
+  for (const [path, lang] of [["", "zh-CN"], ["about/", "zh-CN"], ["en/", "en"], ["en/app/", "en"]]) {
+    const html = files.get(path + "index.html").toString();
+    const records = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
+    assert.equal(records.length, 2);
+    const [app, page] = records;
+    assert.equal(app["@id"], home + "#app");
+    assert.deepEqual(app.inLanguage, ["zh-CN","en"]);
+    assert.equal(app.publisher["@id"], "https://www.brothforge.com/#organization");
+    assert.equal(app.publisher.name, "骨汤造物所");
+    assert.equal(app.publisher.alternateName, "Brothforge");
+    assert.equal(page.publisher["@id"], app.publisher["@id"]);
+    assert.equal(page["@type"], path === "en/app/" ? "WebPage" : path ? "AboutPage" : "WebSite");
+    assert.equal(page.url, home + path);
+    assert.equal(page.inLanguage, lang);
+    assert.equal(page.about["@id"], app["@id"]);
+    assert.equal(path ? page.isPartOf["@id"] : page["@id"], home + "#website");
+    assert.match(html, /<h1[ >]/);
+    assert.ok(html.includes('href="https://www.brothforge.com/'+(lang === "en" ? "en/" : "")+'"'));
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    const links = [...footer.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(links,["copyright","terms","privacy","refund","contact"].map(p=>"https://www.brothforge.com/"+(lang==="en"?"en/":"")+p));
+    assert.match(footer, /data-bfv-footer/);
+    const labels = lang === "en"
+      ? ["Terms of Service", "Terms", "Privacy Policy", "Privacy", "Refund Policy", "Refunds"]
+      : ["服务条款", "条款", "隐私政策", "隐私", "退款政策", "退款"];
+    for (const label of labels) assert.ok(footer.includes(">" + label + "<"));
+    assert.ok(footer.includes(lang==="en"?"Contact the Keeper":"联系店长"));
+    assert.ok(footer.includes('© Brothforge'));
+    if (path === "en/" || path === "about/") assert.ok(html.includes('href="https://chora.brothforge.com/market?lang='+lang+'#next"'));
+  }
+});
+
+test("SEO artifacts expose matching, static bilingual descriptions with optional local controls and real application facts", async () => {
   const files = await seoArtifacts(root);
   for (const [relative, language] of [["about/index.html", "zh-CN"], ["en/index.html", "en"]]) {
     const html = files.get(relative).toString();
     assert.ok(html.includes(`lang="${language}"`));
     assert.ok(html.includes('<link rel="canonical"'));
     for (const lang of ["zh-CN", "en", "x-default"]) assert.ok(html.includes(`hreflang="${lang}"`));
-    assert.ok(html.includes("examples/interview-prep.json"));
-    assert.ok(!/<script(?![^>]*type="application\/ld\+json")/i.test(html));
+    assert.ok(html.includes(language === "en" ? "examples/interview-prep.en.json" : "examples/interview-prep.json"));
+    const enhancement = [...html.matchAll(/<script(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/gi)];
+    assert.deepEqual(enhancement.map(([tag])=>tag),['<script data-guide src="../language-route.js"></script>',...["bf-visitor.js","guide-controls.js"].map(file=>`<script src="../${file}" defer></script>`)]);
+    const staticHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
+    assert.ok(staticHtml.includes('<h1>') && staticHtml.includes('<a class="open" href="'+(language==="en"?"./app/":"../")+'">'));
+    assert.ok(staticHtml.includes('href="../about/"') && staticHtml.includes('href="../en/"'));
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(schema["@type"], "SoftwareApplication");
     assert.equal(schema.softwareVersion, JSON.parse(await readFile(path.join(root, "package.json"))).version);
-    assert.equal(schema.inLanguage, "zh-CN");
+    assert.deepEqual(schema.inLanguage, ["zh-CN","en"]);
     assert.equal(schema.aggregateRating, undefined);
   }
 });
@@ -30,7 +69,8 @@ test("search is allowed while explicitly chosen training bots are restricted", a
   assert.ok(robots.includes("User-agent: *\nAllow: /"));
   for (const bot of ["OAI-SearchBot", "Claude-SearchBot", "Googlebot", "bingbot", "Baiduspider"]) assert.ok(!robots.includes(`User-agent: ${bot}\nDisallow: /`));
   const sitemap = files.get("sitemap.xml").toString();
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 3);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 4);
+  assert.ok(sitemap.includes("/en/app/</loc>"));
   assert.ok(!sitemap.includes("#/"));
   assert.ok(!sitemap.includes("space=demo"));
 });
