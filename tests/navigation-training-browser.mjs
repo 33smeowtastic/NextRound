@@ -6,8 +6,8 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const out = await testOutput(import.meta.url); await mkdir(out, { recursive: true });
 const evidence = { date: new Date().toISOString(), checks: [], errors: [], layouts: [] };
 const check = (value, label) => { assert.ok(value, label); evidence.checks.push(label); };
-async function fresh(width = 390, height = 844) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", serviceWorkers: "block", storageState: { cookies: [], origins: [] } });
+async function fresh(width = 390, height = 844, locale = "zh-CN") {
+  const context = await browser.newContext({ locale, viewport: { width, height }, reducedMotion: "reduce", serviceWorkers: "block", storageState: { cookies: [], origins: [] } });
   await context.addInitScript(() => { localStorage.setItem("nextround-theme", "dark"); window.__shared = []; Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => { window.__shared.push(data); } }); });
   const page = await context.newPage(); page.on("pageerror", (error) => evidence.errors.push(error.message));
   // Refuse to run any application action unless this context has no databases.
@@ -16,6 +16,7 @@ async function fresh(width = 390, height = 844) {
   return { context, page };
 }
 const ready = async (page) => page.locator("html:not([data-starting])").waitFor();
+const scripts = page => page.evaluate(async url => (await (await import(url)).loadState()).scripts, new URL("db.js", baseUrl).href);
 async function controls(page, width, height) {
   const result = await page.evaluate(() => ({ actions: [...document.querySelector(".side-utilities").children].filter(node => node.offsetWidth).map((node) => ({
     action: node.dataset.action || (node.hasAttribute("data-corner-share") ? "share" : node.getAttribute("href")),
@@ -81,12 +82,23 @@ try {
   await page.locator('.sidebar>.nav a[href="#/knowledge"]').click(); await page.locator('[data-tab=scripts]').click(); await page.locator('[data-action=new-script]').first().click();
   await page.locator('#entity-form [name=title]').fill("独立测试介绍稿"); await page.locator('#entity-form [name=content]').fill("通过正常编辑器创建的正文保持完整");
   await page.locator('#entity-form button[type=submit]').click(); await page.locator('#editor-dialog').waitFor({ state: 'detached' });
-  const before = await page.evaluate(async () => (await (await import('./db.js')).loadState()).scripts);
+  const before = await scripts(page);
   await page.locator('.side-utilities a[href="#/"]').click(); await page.locator('.entry-cta[href="#/dashboard"]').click();
   await page.locator('.sidebar>.nav a[href="#/train"]').click(); await page.locator(".training-layout").waitFor(); await page.locator('[data-action=train-mode][data-mode=self]').click();
   check(await page.locator('#train-script option').filter({ hasText: '独立测试介绍稿' }).count() === 1, 'A script created through the normal editor remains selectable after homepage re-entry');
-  const after = await page.evaluate(async () => (await (await import('./db.js')).loadState()).scripts);
+  const after = await scripts(page);
   assert.deepEqual(after, before); check(true, 'Training reset preserves the saved script and all its original fields'); await context.close();
+  const english = await fresh(390, 844, "en-US");
+  const entry = new URL("en/app/", baseUrl);
+  const route = "?source=first-visit#/dashboard";
+  await english.page.goto(new URL(route, baseUrl).href);
+  await english.page.waitForURL(new URL(route, entry).href);
+  await ready(english.page);
+  check(await english.page.locator("html").getAttribute("lang") === "en", "English first visit keeps the requested workspace route");
+  await english.page.locator('[data-bfv=settings]').click();
+  await english.page.locator('[data-bfv=share]').click();
+  check(await english.page.evaluate(expected => window.__shared.at(-1)?.url === expected, entry.href), "English share keeps the language entrance without exposing query or workspace");
+  await english.context.close();
   assert.deepEqual(evidence.errors, []); evidence.result = "PASS";
 } catch (error) { evidence.result = "FAIL"; evidence.failure = error.stack; throw error; }
 finally { await writeFile(new URL("VERIFICATION.json", out), JSON.stringify(evidence, null, 2)); await browser.close(); console.log(JSON.stringify(evidence, null, 2)); }
