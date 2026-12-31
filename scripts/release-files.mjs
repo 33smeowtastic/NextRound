@@ -9,6 +9,22 @@ export const publicDocs = ["docs/ASSETS.md", "docs/DATA-MODEL.md", "docs/UI-VERI
 export const releaseScripts = ["scripts/release-files.mjs", "scripts/build-public.mjs", "scripts/build-source.mjs", "scripts/browser-tests.mjs", "scripts/run-browser-tests.mjs", "scripts/seo.mjs"];
 export const rootDocs = [".gitattributes", ".gitignore", "README.md", "AGENTS.md", "DESIGN.md", "PRODUCT.md", "LICENSE", "ASSET-LICENSE.md", "THIRD-PARTY-NOTICES.md", "package.json", "package-lock.json", "server.mjs", "seo.config.json", "CHANGELOG.md", "RELEASE-NOTES.md"];
 
+// A failed transitive import stays failed in the current document's module map.
+// Generate one independent entry from exactly the same source for that case.
+export async function recoveryModule() {
+  const { build } = await import("esbuild");
+  const result = await build({
+    absWorkingDir: root, entryPoints: ["app.js"], bundle: true,
+    format: "esm", platform: "browser", target: "es2020", charset: "utf8",
+    minify: true, write: false, metafile: true,
+  });
+  if (result.outputFiles.length !== 1 || Object.values(result.metafile.outputs).some(out => out.imports.length))
+    throw new Error("The recovery module must be self-contained");
+  const module = Buffer.from(result.outputFiles[0].contents);
+  assertPublishable("app-recovery.js", module);
+  return module;
+}
+
 export async function runtimeFiles() {
   const sw = await readFile(path.join(root, "sw.js"), "utf8");
   const list = sw.match(/const FILES = \[([\s\S]*?)\];/);
@@ -62,6 +78,8 @@ export async function writeSnapshot(target, files, format, overrides = new Map()
     assertPublishable(relative, bytes);
     items.push({ relative, bytes });
   }
+  if (format === "NextRound-public")
+    items.push({ relative: "app-recovery.js", bytes: await recoveryModule() });
   // Refuse all existing targets: never silently retain stale private files.
   await mkdir(path.dirname(target), { recursive: true });
   await mkdir(target);

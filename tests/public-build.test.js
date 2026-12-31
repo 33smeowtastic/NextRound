@@ -22,7 +22,7 @@ test("public package contains the offline runtime and font licenses, without mai
     await runCli(process.execPath, [path.join(root, "scripts/build-public.mjs"), target], cliOptions);
     const manifest = JSON.parse(await readFile(path.join(target, "release-manifest.json")));
     const names = manifest.files.map(file => file.path);
-    for (const required of ["404.html", "index.html", "sw.js", "app.js", "assets/v3-portal/demon-cutout.png", "assets/audio/hermetic-geometry-hell.mp3", "assets/Sora-OFL.txt"]) assert.ok(names.includes(required), required);
+    for (const required of ["404.html", "index.html", "sw.js", "app.js", "app-recovery.js", "assets/v3-portal/demon-cutout.png", "assets/audio/hermetic-geometry-hell.mp3", "assets/Sora-OFL.txt"]) assert.ok(names.includes(required), required);
     assert.ok(names.every(name => !/^(docs|tests|artifacts|scripts|\.git)\//.test(name)));
     assert.ok(!names.includes("README.md") && !names.includes("server.mjs"));
     for (const file of manifest.files) {

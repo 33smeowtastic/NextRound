@@ -16,7 +16,7 @@ const foregroundAudio = new Set();
 let notify = () => {};
 let motionChanged = () => {};
 
-export function cornerMarkup({ includeTheme = false, includeShare = true } = {}) {
+export function cornerMarkup({ includeTheme = false, includeShare = true, includeFooter = true } = {}) {
   const light = typeof document !== "undefined" && document.body.classList.contains("theme-light");
   const themeLabel = light ? uiText("关灯，切换地狱主题") : uiText("开灯，切换天堂主题");
   // The initial markup depicts the current world, exactly as app.themeIcon()
@@ -33,12 +33,12 @@ export function cornerMarkup({ includeTheme = false, includeShare = true } = {})
 
     <button class="sound-toggle" data-corner-sound type="button" aria-label="${uiText("播放背景音乐")}" aria-pressed="false" title="${uiText("播放背景音乐")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="sound-toggle__waves" d="M17 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-toggle__mute" d="m17 9 5 6m0-6-5 6"/></svg><span class="sr-only">${uiText("声音关闭")}</span></button>
   </nav>
-  ${legalMarkup(inEnglish())}`;
+  ${includeFooter ? legalMarkup(inEnglish()) : ""}`;
 }
 
-// Reuse the exact portal controls, links and labels in the operating workspace.
+// The workspace exposes the same links inside its existing About panel.
 export function workspaceCornerMarkup() {
-  return cornerMarkup({ includeShare: false });
+  return cornerMarkup({ includeShare: false, includeFooter: false });
 }
 
 // Share the application entrance, without workspace, record or search state.
@@ -206,6 +206,7 @@ export function initCornerControls({ toast, onMotionChange } = {}) {
   if (typeof onMotionChange === "function") motionChanged = onMotionChange;
   if (initialized) return;
   initialized = true;
+  window.addEventListener("nextround:visitorready", syncVisitor);
   if (!document.documentElement.dataset.motion) {
     document.documentElement.dataset.motion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",

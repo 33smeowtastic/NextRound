@@ -149,6 +149,7 @@
 .site-legal .legal-tip {
   display: none;
   position: absolute;
+  width: max-content;
   bottom: calc(100% + 8px);
   left: 0;
   padding: 8px 12px;
@@ -162,6 +163,10 @@
 .site-legal .legal-item:is(:hover, :focus-visible) .legal-tip {
   display: block;
 }
+.site-legal .legal-item:last-child .legal-tip {
+  left:auto;
+  right:0;
+}
 .site-legal a:hover {
   color: #eee;
   text-decoration: underline;
@@ -170,6 +175,23 @@
 .site-legal .legal-item:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 2px;
+}
+/* With scripts off there is no toggle or tooltip shortcut on a touch screen. */
+@media (scripting: none) {
+  .site-legal:not([data-bfv-expanded]) {
+    position:static;
+    width:100%;
+    max-width:74ch;
+    height:auto;
+    flex-wrap:wrap;
+    justify-content:center;
+    white-space:normal;
+    gap:0 12px;
+  }
+  .site-legal .legal-item .legal-full { display:inline !important; }
+  .site-legal .legal-item .legal-short, .site-legal .legal-item .legal-tip,
+  .site-legal .legal-dot { display:none !important; }
+  .site-legal .legal-item { max-width:100%; overflow-wrap:anywhere; }
 }
 @media (orientation: portrait) {
   .site-legal,
@@ -204,27 +226,16 @@
 /* Persistent workspace chrome; portal geometry and colors remain unchanged. */
 .shell .site-controls { --chrome-top:16px; --chrome-right:24px; gap:4px; color:#655b4f; background:#f9f8f7; border-radius:8px; }
 .shell .site-controls :is(.icon-button,.sound-toggle):hover { color:#272624; background:#e8e3da; }
-.shell .site-legal { left:var(--shell-sidebar-width,220px); right:0; bottom:0; height:56px; padding:6px 38px; color:#726859; background:linear-gradient(180deg,#f5f4f2e8,#f5f4f2 40%); border-top:1px solid #e1ded9; }
-.shell .site-legal a:hover { color:#272624; }
-.shell .site-legal .legal-tip { bottom:calc(100% + 4px); }
-@media(max-width:1180px) { .shell .site-legal { padding-left:26px; padding-right:26px; } }
 @media(max-width:780px) {
   .shell .site-controls { --chrome-top:10px; --chrome-right:12px; gap:0; }
   .shell .site-controls :is(.icon-button,.sound-toggle) { width:44px; min-width:44px; }
-  .shell .site-legal { gap:8px; padding:4px 14px; font-size:10px; }
-  .shell .site-legal .legal-full { display:none; }
-  .shell .site-legal .legal-short { display:inline; }
-  .shell .site-legal .legal-item { justify-content:center; min-width:20px; }
 }
-@media(max-width:560px) { .shell .site-legal { padding-left:12px; padding-right:12px; } }
 
 
 /* Only the persistent workspace chrome changes; poster corner artwork stays intact. */
 .shell .site-controls { color:#c5b8a1; background:#191a17; }
 .shell .site-controls :is(.icon-button,.sound-toggle):hover { color:#f0d4a6; background:#2c2b23; }
-.shell .site-legal { color:#b2a793; background:linear-gradient(180deg,#141413f2,#141413 40%); border-color:#3c3932; }
-.shell .site-legal a:hover { color:#eed4aa; }
-.shell .site-controls .gift-tip,.shell .site-legal .legal-tip { background:#302c23; color:#f1e1c7; }
+.shell .site-controls .gift-tip { background:#302c23; color:#f1e1c7; }
 
 /* The native controls remain available if the visitor menu cannot load. */
 .site-controls .visitor-host:empty,
@@ -234,28 +245,3 @@
 }
 .site-controls.has-visitor { gap: 0; }
 .site-controls.has-visitor .bfv-bar { color: var(--bfv-ink); }
-
-
-/* Keep the disclosure next to the sidebar without reserving a full-width bar. */
-.shell .site-legal[data-bfv-footer] {
-  left: calc(var(--shell-sidebar-width, 220px) + max(8px, env(safe-area-inset-left)));
-  bottom: max(6px, env(safe-area-inset-bottom));
-  right: auto;
-  width: max-content;
-  height: 44px;
-  padding: 0;
-}
-@media (max-width: 380px) {
-  .shell .site-legal[data-bfv-expanded="true"] { margin-inline-start: -5px; }
-}
-@media screen {
-  .shell .site-legal[data-bfv-expanded]::before {
-    content: "";
-    position: fixed;
-    inset: auto 0 0 var(--shell-sidebar-width,220px);
-    height: calc(65px + env(safe-area-inset-bottom,0px));
-    background: linear-gradient(transparent, var(--paper) 35%);
-    z-index: -1;
-    pointer-events: none;
-  }
-}

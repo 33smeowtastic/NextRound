@@ -5,6 +5,20 @@
   const screen = document.querySelector("#startup-loading");
   const app = document.querySelector("#app");
   if (!screen || !app) return;
+  const language = screen.querySelector("#startup-language");
+  if (language && window.nextRoundLanguage?.switchLanguage) {
+    language.textContent = english ? "中文" : "EN";
+    language.lang = english ? "zh-CN" : "en";
+    language.title = english ? "切换到中文" : "Switch to English";
+    language.setAttribute("aria-label", language.title);
+    language.addEventListener("click", () => window.nextRoundLanguage.switchLanguage());
+    language.hidden = false;
+  }
+  const base = new URL("./", document.currentScript.src);
+  const entry = new URL("app.js", base).pathname;
+  const extras = new Set(["bf-visitor.js", "themed-controls.js", "portal-motion.js"]
+    .map(name => new URL(name, base).pathname));
+  let recovering = false;
   const message = screen.querySelector("[data-startup-message]");
   const progress = screen.querySelector('[role="progressbar"]');
   const fill = screen.querySelector("[data-startup-fill]");
@@ -17,7 +31,8 @@
   let finished = false,
     failed = false,
     appReady = false,
-    departing = false;
+    departing = false,
+    languageHadFocus = false;
   let value = 0,
     departureTimer,
     slowTimer;
@@ -36,7 +51,6 @@
     clearTimeout(slowTimer);
     clearTimeout(departureTimer);
     window.removeEventListener("error", onError, true);
-    window.removeEventListener("unhandledrejection", onRejection);
     window.removeEventListener("pageshow", onPageShow);
     motion.removeEventListener?.("change", onMotion);
     app.inert = false;
@@ -44,7 +58,7 @@
     app.removeAttribute("aria-hidden");
     delete document.documentElement.dataset.starting;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.documentElement.dataset.theme === "dark" ? "#12110f" : "#f2eee7");
-    if (screen.contains(document.activeElement)) {
+    if (languageHadFocus || screen.contains(document.activeElement)) {
       const heading = app.querySelector("h1");
       if (heading) {
         const previous = heading.getAttribute("tabindex");
@@ -67,6 +81,8 @@
     clearTimeout(slowTimer);
     departing = true;
     screen.classList.add("is-departing");
+    languageHadFocus = document.activeElement === language;
+    if (language) language.disabled = true;
     if (motion.matches || document.documentElement.dataset.motion === "off") {
       finish();
       return;
@@ -95,11 +111,32 @@
     proceed.hidden = true;
   }
   function onError(event) {
-    if (event.target?.tagName === "SCRIPT" || event.target === window)
-      fail(event.error);
-  }
-  function onRejection(event) {
-    fail(event.reason);
+    // Only our own failed script requests belong to the loading UI. An unrelated
+    // window error or rejected promise must never latch a ready poster behind it.
+    const script = event.target;
+    if (failed || finished || script?.tagName !== "SCRIPT" || !script.src) return;
+    const url = new URL(script.src);
+    if (url.origin !== base.origin) return;
+    if (url.pathname === entry && script.type === "module") {
+      if (recovering || appReady || value > 0) return;
+      recovering = true;
+      update(0, english ? "Retrying application download" : "正在重新加载应用");
+      import(new URL("app-recovery.js", base).href).catch(() => {
+        if (!appReady) fail(new Error(english
+          ? "Application download failed twice. Reopen when connected."
+          : "应用程序两次加载失败，请联网后重新打开。"));
+      });
+      return;
+    }
+    if (!extras.delete(url.pathname)) return;
+    // A fresh URL retries a transient request at most once, without navigating.
+    const replacement = document.createElement("script");
+    replacement.type = script.type;
+    url.searchParams.set("retry", "1");
+    replacement.src = url.href;
+    if (url.pathname.endsWith("/bf-visitor.js"))
+      replacement.addEventListener("load", () => window.dispatchEvent(new Event("nextround:visitorready")));
+    document.head.append(replacement);
   }
   function onPageShow(event) {
     if (event.persisted && departing) finish();
@@ -110,7 +147,6 @@
   retry.addEventListener("click", () => location.reload());
   proceed.addEventListener("click", leave);
   window.addEventListener("error", onError, true);
-  window.addEventListener("unhandledrejection", onRejection);
   window.addEventListener("pageshow", onPageShow);
   motion.addEventListener?.("change", onMotion);
   slowTimer = setTimeout(() => {
@@ -198,7 +234,7 @@
   window.nextRoundStartup = {
     modulesReady: () => update(15, (english ? "Opening local records" : "正在打开本地档案")),
     archiveReady: () => update(40, (english ? "Loading scene" : "正在准备画面")),
-    reveal,
+    reveal: () => reveal().catch(error => fail(error)),
     fail: (error) => fail(error, true),
   };
 })();

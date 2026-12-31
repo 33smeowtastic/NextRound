@@ -177,13 +177,88 @@ dialog.bfv-drawer[open] .bfv-actions>[data-bfv]:nth-child(2){animation-delay:80m
 @media(max-width:480px){
   [data-bfv-footer][data-bfv-expanded]{--bfv-foot-slot:38px}
   [data-bfv-footer][data-bfv-expanded=true]>[aria-hidden=true]{display:none!important}
-  [data-bfv-footer][data-bfv-expanded=true]{gap:clamp(9px,calc(9vw - 19px),16px)!important}
+  [data-bfv-footer][data-bfv-expanded=true]{gap:clamp(6px,calc(5vw - 12px),10px)!important}
   [data-bfv-footer][data-bfv-expanded=true]>:nth-last-child(-n+3) :is(.legal-tip,.world-tip,.site-legal-tooltip){left:auto;right:0}
   [data-bfv-footer][data-bfv-expanded=true]>:is(a,[tabindex]){min-width:20px!important}
+  .site-legal .legal-tip { max-width:calc(100vw - 148px); white-space:normal; overflow-wrap:anywhere; }
 }
-@media(max-width:340px){
-  [data-bfv-footer][data-bfv-expanded=true]{gap:6px!important}
-  [data-bfv-footer]>.bfv-foot-toggle[aria-expanded=true]{width:28px}
+/* A short landscape viewport can still be too narrow for the long English labels. */
+@media (min-width:761px) and (max-width:920px) {
+  .portal-crafted:lang(en) .legal-full { display:none }
+  .portal-crafted:lang(en) .legal-short { display:inline }
+}
+@media (max-width:780px), (max-height:600px) {
+  .portal-crafted {
+    --foot-offset:max(24px, calc(env(safe-area-inset-bottom,0px) + 12px));
+    --foot-clearance:44px;
+  }
+  /* End the existing poster fade before the links and allow both cards to scroll clear. */
+  .portal-crafted:has([data-bfv-expanded=true]) .poster-print {
+    --clearance:calc(var(--foot-offset) + var(--foot-clearance));
+    padding-bottom:calc(var(--clearance) + 24px);
+    scroll-padding-bottom:var(--clearance);
+    clip-path:inset(0 0 var(--clearance));
+    mask-image:linear-gradient(#000 calc(100% - var(--clearance) - 24px),transparent calc(100% - var(--clearance)));
+  }
+}
+/* The actual width of the demo and of the translated links determines wrapping. */
+.poster-tools { display:contents }
+@media (max-width:780px), (max-height:600px) {
+  .portal-crafted .poster-tools {
+    position:absolute;
+    z-index:22;
+    bottom:var(--foot-offset);
+    left:max(clamp(24px,4vw,64px),calc(env(safe-area-inset-left,0px) + 16px));
+    right:max(26px,calc(env(safe-area-inset-right,0px) + 16px));
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px 8px;
+    pointer-events:none;
+  }
+  .portal-crafted .poster-tools :is(.site-legal,.poster-demo) {
+    position:static;
+    flex:none;
+    pointer-events:auto;
+  }
+  .portal-crafted .poster-tools .poster-demo { margin-left:auto; min-height:44px }
+}
+@media (max-width:480px) {
+  .portal-crafted:lang(en) .site-legal[data-bfv-expanded=true] {
+    gap:clamp(4px,calc(9vw - 31px),10px)!important;
+  }
+  .portal-crafted:lang(en) .site-legal[data-bfv-expanded=true] > :is(a,[tabindex]) {
+    min-width:14px!important;
+  }
+}
+@media (max-width:380px) {
+  .portal-crafted:lang(en) .poster-tools {
+    left:calc(env(safe-area-inset-left,0px) + 16px);
+    right:calc(env(safe-area-inset-right,0px) + 16px);
+  }
+  .portal-crafted:lang(en) .poster-tools .poster-demo { gap:6px }
+  .portal-crafted:not(:lang(en)) .poster-tools { column-gap:6px }
+  .portal-crafted:not(:lang(en)) .site-legal[data-bfv-expanded=true] {
+    gap:clamp(3px,calc(10vw - 29px),7px)!important;
+  }
+}
+.poster-demo .demo-short { display:none }
+@media (max-width:359px) {
+  .portal-crafted:lang(en) .poster-tools { column-gap:6px }
+  .portal-crafted:lang(en) .poster-tools .poster-demo { gap:4px }
+  .portal-crafted:lang(en) .site-legal[data-bfv-expanded=true] { gap:3.5px!important }
+  .poster-demo .demo-label {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+  .poster-demo .demo-short { display:inline }
+}
+/* On short screens keep the transparent edge of the interview target out of reach. */
+@media (max-width:359px), (max-height:760px) {
+  .portal-crafted:lang(en) { --foot-clearance:92px }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -35,6 +35,13 @@ http
       if (["/about", "/en", "/en/app"].includes(pathname)) {
         res.writeHead(301, { Location: pathname + "/" + new URL(req.url, "http://localhost").search }); res.end(); return;
       }
+      if (pathname === "/app-recovery.js") {
+        const { recoveryModule } = await import("./scripts/release-files.mjs");
+        const module = await recoveryModule();
+        res.writeHead(200, { "Content-Type": mime[".js"], "Cache-Control": "no-cache" });
+        res.end(module);
+        return;
+      }
       const relative = pathname === "/" ? "index.html" : ["/about/", "/en/", "/en/app/"].includes(pathname) ? pathname.slice(1) + "index.html" : pathname.slice(1);
       const publicDocument = ["en/app/index.html", "about/index.html", "en/index.html", "examples/interview-prep.json", "examples/interview-prep.md", "examples/interview-prep.en.json", "examples/interview-prep.en.md", "LICENSE", "ASSET-LICENSE.md", "THIRD-PARTY-NOTICES.md"].includes(relative);
       const file = path.resolve(root, relative);

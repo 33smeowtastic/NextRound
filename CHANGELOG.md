@@ -4,6 +4,10 @@
 
 This file records version changes. The application version comes from `package.json`; use actual commits and validation records for repository, tag and deployment identity.
 
+## 1.1.2
+
+- 工作台站务信息移入「数据与设置」中的关于面板。首页展开页脚时与演示按钮分开，公开说明页保留中英文入口。 / Find site information under About in Data & settings. The expanded home footer stays clear of the demo button. Both public guides keep their links.
+
 ## 1.1.1
 
 - 访客设置整合灯光、环境动效、分享和反馈，声音独立开关。说明页在设置中切换语言，页脚直达相应语言的版权、服务条款、隐私政策、退款政策和联系页。 / Visitor settings group lighting, motion, sharing and feedback. Sound has its own switch. The guides offer a language switch and direct links to copyright, terms of service, privacy, refund and contact pages in each language.

@@ -32,19 +32,85 @@ try{
    check(initial.bg==='rgb(16, 16, 16)', `Preference ${preference}: loading surface stays dark regardless of the saved application theme`);
    check(initial.chrome==='#101010', `Preference ${preference}: browser theme color stays dark during loading`);
    check(initial.outline==='rgb(255, 255, 255)'&&initial.highlight==='rgb(191, 245, 92)'&&initial.progress==='rgb(191, 245, 92)', `Preference ${preference}: logo stays white/green and loading progress stays green`);
+   check(await page.locator('#startup-language').getAttribute('aria-label')==='Switch to English', 'Loading offers a language change before the app module arrives');
+   check(await page.locator('#startup-loading footer, .bfv-foot-toggle:visible').count()===0, 'The loading screen has no scripted footer');
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-loading-390.png')});
    releaseApp();
    await page.locator('html:not([data-starting])').waitFor();
+   check(await page.locator('#startup-language').count()===0, 'The loading language button goes away with the loading screen');
    check(await page.locator('body.theme-'+expectedTheme).count()===1, `Preference ${preference}: first completed homepage uses the resolved theme`);
    check(await page.locator('meta[name="theme-color"]').getAttribute('content')===(expectedTheme==='light'?'#f2eee7':'#12110f'), `Preference ${preference}: browser chrome adopts the application theme after loading`);
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-390.png')});
   } finally {releaseApp();await context.close()}
+ }
+ // Reproduce a single failed request without reloading the page or switching archives.
+ for (const [request, lang, bundle] of [
+   ["portal-motion.js","zh-CN",false], ["bf-visitor.js","en",false],
+   ["themed-controls.js","zh-CN",false], ["core.js","en",true], ["app.js","zh-CN",true],
+ ]) {
+   const tab=await b.newPage({locale:lang,viewport:{width:360,height:655},isMobile:true,hasTouch:true,serviceWorkers:"block"});
+   try {
+     const paths=[];
+     tab.on("request",r=>paths.push(new URL(r.url()).pathname));
+     tab.on("pageerror",e=>report.errors.push(e.message));
+     await tab.route("**/"+request+"*",r=>r.abort("connectionreset"),{times:1});
+     await tab.goto(new URL(lang==="en"?"en/app/":"?lang=zh-CN",baseUrl).href);
+     await tab.locator("html:not([data-starting]) .poster-demo").waitFor();
+     await tab.locator(".site-controls [data-bfv=settings]").waitFor();
+     check(paths.filter(p=>p.endsWith("/app-recovery.js")).length===Number(bundle),request+": only an entry failure downloads the recovery module once");
+     check(paths.filter(p=>p.endsWith("/"+request)).length===(bundle?1:2),request+": one bounded recovery");
+     check(await tab.locator(".poster-demo").count()===1 && await tab.locator(".bfv-foot-toggle").count()===1,request+": exactly one poster and footer");
+     await tab.locator(".bfv-foot-toggle").tap();
+     await tab.locator(".poster-demo").tap();
+     await tab.locator(".shell [data-action=formal]").first().waitFor({state:"attached"});
+   } finally {await tab.close()}
+ }
+ {
+   const tab=await b.newPage({locale:"zh-CN",serviceWorkers:"block"});
+   try {
+     await tab.route("**/app.js*",r=>r.abort(),{times:1});
+     await tab.route("**/app-recovery.js*",r=>r.abort(),{times:1});
+     await tab.goto(baseUrl);
+     await tab.locator("#startup-loading.has-error").waitFor();
+     check(await tab.locator("[data-startup-retry]").isVisible() && !(await tab.locator(".bfv-foot-toggle").isVisible()),"Both requests offline: the explicit retry remains available");
+     await tab.locator("[data-startup-retry]").click();
+     await tab.locator("html:not([data-starting]) .poster-demo").waitFor();
+   } finally {await tab.close()}
  }
  await p.goto(baseUrl);await p.waitForURL(new URL('en/app/',baseUrl).href);await ready();
  check(await p.locator('html').getAttribute('lang')==='en','English first visit enters the nested application document');
  check(await p.evaluate(url=>[...document.styleSheets].some(sheet=>sheet.href===url),new URL('startup.css',baseUrl).href),'English application loads the shared startup stylesheet');
  check(await p.locator('body.theme-light').count()===1,'A fresh archive defaults to the Heaven world');
  assert.deepEqual(await p.locator('.site-controls .bfv-bar button').evaluateAll(nodes=>nodes.map(n=>n.dataset.bfv)),['sound','settings']);
+ for (const lang of ["zh-CN","en"]) {
+  await p.goto(new URL(lang === "en" ? "en/app/" : "?lang=zh-CN",baseUrl).href);
+  await ready();
+  const toggle=p.locator(".portal-crafted .bfv-foot-toggle");
+  await toggle.press("Enter");
+  for (const [width,height] of [[320,680],[360,800],[375,812],[390,740],[390,844],[414,896],[430,932],[812,375],[1440,900]]) {
+   await p.setViewportSize({width,height});
+   const links=p.locator(".portal-crafted .legal-item");
+   const demo=await p.locator(".poster-demo").boundingBox();
+   if (width<=480) {
+    const origin=await toggle.boundingBox();
+    check(Math.abs(origin.y-demo.y)<1 && await links.evaluateAll((items,y)=>items.every(item=>Math.abs(item.getBoundingClientRect().y-y)<1),demo.y),lang+" "+width+": expanded footer stays in the demo row");
+   }
+   const clear=await links.evaluateAll((items,d)=>items.length===6 && items.every(item=>{
+    const r=item.getBoundingClientRect();
+    return r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
+     (r.right<=d.x || r.bottom<=d.y || r.top>=d.y+d.height);
+   }),demo);
+   check(clear,lang+" "+width+": all six expanded items clear the demo button");
+   await links.last().focus();
+   const tip=await links.last().locator(".legal-tip").boundingBox();
+   check(tip && tip.x>=0 && tip.x+tip.width<=width && tip.height<=44,lang+" "+width+": the contact hint fits on one line");
+   if (lang==="en" && width===390 && height===740) {
+    check(await p.evaluate(()=>!document.elementFromPoint(317,632)?.closest(".entry-cta")),"No transparent entrance target beside the expanded English links");
+   }
+  }
+  await p.keyboard.press("Escape");
+  check(await toggle.evaluate(t=>t===document.activeElement && t.getAttribute("aria-expanded")==="false"),lang+": Escape restores the collapsed footer toggle");
+ }
  for(const [w,h]of [[320,764],[390,844],[507,764],[1280,697],[1440,900]]){
   await p.setViewportSize({width:w,height:h});
   const states=[];
@@ -77,7 +143,13 @@ try{
  check(cached.every(x=>x.ok),'Latest shell cache includes scene, both stems, guide, protocol and final CSS');report.cache=cached;
  await c.setOffline(true);await p.reload();await ready();
  check((await measure()).decoded,'A real offline reload decodes all three independent figures');
- await p.locator('.entry-cta[href="#/dashboard"]').click();await p.locator('.sidebar>.nav a[href="#/knowledge"]').click();
+ await p.locator('.entry-cta[href="#/dashboard"]').click();
+ await p.locator('.side-utilities a[href="#/settings"]').click();
+ await p.locator('[data-section="about"] summary').press("Space");
+ const about=p.locator(".about-legal");
+ check(await about.isVisible() && await about.locator("a").count()===5 && await about.locator("[role=note]").isVisible(),"Offline settings expose site links and the AI notice");
+ check(await p.locator(".shell [data-bfv-footer]").count()===0,"Workspace has no floating copyright control");
+ await p.locator('.sidebar>.nav a[href="#/knowledge"]').click();
  await p.locator('.knowledge-guide-step').first().waitFor({state:'attached'});
  check(await p.locator('.knowledge-guide-step').count()===4,'Offline knowledge entry contains all four guide steps');
  const logo=await p.locator('.crumb .brand-round').evaluate(mark=>({outline:getComputedStyle(mark.querySelector('g path')).stroke,highlight:getComputedStyle(mark.querySelector(':scope>path')).stroke}));

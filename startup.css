@@ -24,6 +24,23 @@ html[data-starting] {
 #startup-loading [hidden] {
   display: none;
 }
+/* Keep the poster controls out of the loading screen through its last fade frame. */
+html[data-starting] #app :is(.site-controls, .site-legal) {
+  visibility: hidden;
+}
+#startup-loading #startup-language {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  right: max(clamp(24px, 4vw, 64px), calc(env(safe-area-inset-right, 0px) + 16px));
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  font: 500 13px/44px Manrope, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #f0f0f0;
+}
+@media (hover: hover) {
+  #startup-loading #startup-language:hover { color: var(--startup-accent); }
+}
 #startup-loading .startup-mark {
   display: block;
   color: #fff;
