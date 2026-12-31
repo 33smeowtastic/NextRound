@@ -1,4 +1,4 @@
-const CACHE = "nextround-shell-v1.1.2-about-20261231b";
+const CACHE = "nextround-shell-v1.1.2-about-20261231c";
 const FILES = [
   "./",
   "./index.html",

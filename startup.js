@@ -5,6 +5,15 @@
   const screen = document.querySelector("#startup-loading");
   const app = document.querySelector("#app");
   if (!screen || !app) return;
+  const language = screen.querySelector("#startup-language");
+  if (language && window.nextRoundLanguage?.switchLanguage) {
+    language.textContent = english ? "中文" : "EN";
+    language.lang = english ? "zh-CN" : "en";
+    language.title = english ? "切换到中文" : "Switch to English";
+    language.setAttribute("aria-label", language.title);
+    language.addEventListener("click", () => window.nextRoundLanguage.switchLanguage());
+    language.hidden = false;
+  }
   const message = screen.querySelector("[data-startup-message]");
   const progress = screen.querySelector('[role="progressbar"]');
   const fill = screen.querySelector("[data-startup-fill]");
@@ -17,7 +26,8 @@
   let finished = false,
     failed = false,
     appReady = false,
-    departing = false;
+    departing = false,
+    languageHadFocus = false;
   let value = 0,
     departureTimer,
     slowTimer;
@@ -44,7 +54,7 @@
     app.removeAttribute("aria-hidden");
     delete document.documentElement.dataset.starting;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", document.documentElement.dataset.theme === "dark" ? "#12110f" : "#f2eee7");
-    if (screen.contains(document.activeElement)) {
+    if (languageHadFocus || screen.contains(document.activeElement)) {
       const heading = app.querySelector("h1");
       if (heading) {
         const previous = heading.getAttribute("tabindex");
@@ -67,6 +77,8 @@
     clearTimeout(slowTimer);
     departing = true;
     screen.classList.add("is-departing");
+    languageHadFocus = document.activeElement === language;
+    if (language) language.disabled = true;
     if (motion.matches || document.documentElement.dataset.motion === "off") {
       finish();
       return;

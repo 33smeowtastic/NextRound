@@ -1,3 +1,4 @@
+import { legalMarkup } from "./site-legal.js";
 import { inEnglish, uiText, languageTag, publicFile, dimensionLabel, storedDimensionName, sampleView } from "./language.js";
 import {
   cornerMarkup,
@@ -336,7 +337,7 @@ const portalReflection = () =>
 function portal() {
   return `<main class="portal portal-v3 portal-crafted enter-motion" data-ui-version="3">
     <div class="poster-frame" aria-hidden="true"></div>
-    ${cornerMarkup({ includeTheme: true })}
+    ${cornerMarkup({ includeTheme: true, includeFooter: false })}
     <div class="poster-print">
     <div class="poster-ground" aria-hidden="true"></div>
     <div class="poster-patina" aria-hidden="true"></div>
@@ -370,7 +371,10 @@ function portal() {
       <section class="entrance ritual-entry" aria-disabled="true">${entryFrame()}<div class="entry-ornament" aria-hidden="true"></div><div class="entry-orbit" aria-hidden="true"></div><img class="entry-portrait oracle-portrait" src="${publicFile("assets/v3/oracle.webp")}" alt="" width="1536" height="1024"><div class="entry-heading"><h2><span class="visually-hidden">Ritual</span><span class="card-title-art card-title-ritual"><img src="${publicFile("assets/v3-refine/lettering-ritual.webp")}" width="2172" height="724" alt="" aria-hidden="true"></span></h2><div class="entry-divider" aria-hidden="true"><span></span>${posterStar()}</div><p>${uiText("仪式实践与研习记录")}</p><small class="construction"><span class="entry-translation">RITUAL &amp; PRACTICE</span><span class="construction-status">${uiText("建设中，敬请期待")}</span></small></div><span class="entry-cta disabled" aria-hidden="true">${posterArrow()}</span>${posterStar("entry-star")}</section>
     </div>
     </div>
-    <button type="button" class="poster-demo" data-action="demo">${uiText("体验演示档案 {0}", posterArrow())}</button>
+    <div class="poster-tools">
+      ${legalMarkup(inEnglish())}
+      <button type="button" class="poster-demo" data-action="demo">${inEnglish() ? `<span class="demo-label">${uiText("体验演示档案 {0}", "").trim()}</span><span class="demo-short" aria-hidden="true">Demo</span> ${posterArrow()}` : uiText("体验演示档案 {0}", posterArrow())}</button>
+    </div>
   </main>`;
 }
 

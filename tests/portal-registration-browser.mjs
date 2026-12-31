@@ -32,9 +32,12 @@ try{
    check(initial.bg==='rgb(16, 16, 16)', `Preference ${preference}: loading surface stays dark regardless of the saved application theme`);
    check(initial.chrome==='#101010', `Preference ${preference}: browser theme color stays dark during loading`);
    check(initial.outline==='rgb(255, 255, 255)'&&initial.highlight==='rgb(191, 245, 92)'&&initial.progress==='rgb(191, 245, 92)', `Preference ${preference}: logo stays white/green and loading progress stays green`);
+   check(await page.locator('#startup-language').getAttribute('aria-label')==='Switch to English', 'Loading offers a language change before the app module arrives');
+   check(await page.locator('#startup-loading footer, .bfv-foot-toggle:visible').count()===0, 'The loading screen has no scripted footer');
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-loading-390.png')});
    releaseApp();
    await page.locator('html:not([data-starting])').waitFor();
+   check(await page.locator('#startup-language').count()===0, 'The loading language button goes away with the loading screen');
    check(await page.locator('body.theme-'+expectedTheme).count()===1, `Preference ${preference}: first completed homepage uses the resolved theme`);
    check(await page.locator('meta[name="theme-color"]').getAttribute('content')===(expectedTheme==='light'?'#f2eee7':'#12110f'), `Preference ${preference}: browser chrome adopts the application theme after loading`);
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-390.png')});
@@ -50,10 +53,14 @@ try{
   await ready();
   const toggle=p.locator(".portal-crafted .bfv-foot-toggle");
   await toggle.press("Enter");
-  for (const [width,height] of [[320,680],[390,740],[390,844],[812,375],[1440,900]]) {
+  for (const [width,height] of [[320,680],[360,800],[375,812],[390,740],[390,844],[414,896],[430,932],[812,375],[1440,900]]) {
    await p.setViewportSize({width,height});
    const links=p.locator(".portal-crafted .legal-item");
    const demo=await p.locator(".poster-demo").boundingBox();
+   if (width<=480) {
+    const origin=await toggle.boundingBox();
+    check(Math.abs(origin.y-demo.y)<1 && await links.evaluateAll((items,y)=>items.every(item=>Math.abs(item.getBoundingClientRect().y-y)<1),demo.y),lang+" "+width+": expanded footer stays in the demo row");
+   }
    const clear=await links.evaluateAll((items,d)=>items.length===6 && items.every(item=>{
     const r=item.getBoundingClientRect();
     return r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
