@@ -43,6 +43,40 @@ try{
    if (preference===null) await page.screenshot({path:file('first-visit-heaven-390.png')});
   } finally {releaseApp();await context.close()}
  }
+ // Reproduce a single failed request without reloading the page or switching archives.
+ for (const [request, lang, bundle] of [
+   ["portal-motion.js","zh-CN",false], ["bf-visitor.js","en",false],
+   ["themed-controls.js","zh-CN",false], ["core.js","en",true], ["app.js","zh-CN",true],
+ ]) {
+   const tab=await b.newPage({locale:lang,viewport:{width:360,height:655},isMobile:true,hasTouch:true,serviceWorkers:"block"});
+   try {
+     const paths=[];
+     tab.on("request",r=>paths.push(new URL(r.url()).pathname));
+     tab.on("pageerror",e=>report.errors.push(e.message));
+     await tab.route("**/"+request+"*",r=>r.abort("connectionreset"),{times:1});
+     await tab.goto(new URL(lang==="en"?"en/app/":"?lang=zh-CN",baseUrl).href);
+     await tab.locator("html:not([data-starting]) .poster-demo").waitFor();
+     await tab.locator(".site-controls [data-bfv=settings]").waitFor();
+     check(paths.filter(p=>p.endsWith("/app-recovery.js")).length===Number(bundle),request+": only an entry failure downloads the recovery module once");
+     check(paths.filter(p=>p.endsWith("/"+request)).length===(bundle?1:2),request+": one bounded recovery");
+     check(await tab.locator(".poster-demo").count()===1 && await tab.locator(".bfv-foot-toggle").count()===1,request+": exactly one poster and footer");
+     await tab.locator(".bfv-foot-toggle").tap();
+     await tab.locator(".poster-demo").tap();
+     await tab.locator(".shell [data-action=formal]").first().waitFor({state:"attached"});
+   } finally {await tab.close()}
+ }
+ {
+   const tab=await b.newPage({locale:"zh-CN",serviceWorkers:"block"});
+   try {
+     await tab.route("**/app.js*",r=>r.abort(),{times:1});
+     await tab.route("**/app-recovery.js*",r=>r.abort(),{times:1});
+     await tab.goto(baseUrl);
+     await tab.locator("#startup-loading.has-error").waitFor();
+     check(await tab.locator("[data-startup-retry]").isVisible() && !(await tab.locator(".bfv-foot-toggle").isVisible()),"Both requests offline: the explicit retry remains available");
+     await tab.locator("[data-startup-retry]").click();
+     await tab.locator("html:not([data-starting]) .poster-demo").waitFor();
+   } finally {await tab.close()}
+ }
  await p.goto(baseUrl);await p.waitForURL(new URL('en/app/',baseUrl).href);await ready();
  check(await p.locator('html').getAttribute('lang')==='en','English first visit enters the nested application document');
  check(await p.evaluate(url=>[...document.styleSheets].some(sheet=>sheet.href===url),new URL('startup.css',baseUrl).href),'English application loads the shared startup stylesheet');

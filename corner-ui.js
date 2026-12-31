@@ -206,6 +206,7 @@ export function initCornerControls({ toast, onMotionChange } = {}) {
   if (typeof onMotionChange === "function") motionChanged = onMotionChange;
   if (initialized) return;
   initialized = true;
+  window.addEventListener("nextround:visitorready", syncVisitor);
   if (!document.documentElement.dataset.motion) {
     document.documentElement.dataset.motion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
