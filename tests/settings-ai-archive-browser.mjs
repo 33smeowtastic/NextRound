@@ -2,7 +2,7 @@ import { toggleVisitorPreference, chromium, baseUrl, testOutput, artifactPath } 
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 const b=await chromium.launch({headless:true,executablePath:process.env.NEXTROUND_BROWSER,args:['--disable-gpu','--mute-audio']});
-const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',storageState:{cookies:[],origins:[]}});
+const c=await b.newContext({locale:'zh-CN',viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block',storageState:{cookies:[],origins:[]}});
 const p=await c.newPage(),checks=[],errors=[];p.on('pageerror',e=>errors.push(e.message));
 const out = await testOutput(import.meta.url);await mkdir(out,{recursive:true});const report={date:new Date().toISOString(),checks,errors};
 const check=(value,label)=>{assert.ok(value,label);checks.push(label)};
@@ -13,7 +13,13 @@ try {
  await p.locator('.side-utilities a[href="#/settings"]').click();await p.locator('.settings-panel[data-section=ai]>summary').click();
  const ai=p.locator('.settings-panel[data-section=ai]'),backup=p.locator('.settings-panel[data-section=backup]');
  check(await ai.locator('[download]').count()===2&&await ai.locator('[data-action=import-unified]').count()===1,'AI collaboration fold owns the protocol, template and JSON import');
- check((await ai.locator('a[download*="V1.5"]').getAttribute('href'))?.endsWith('/NextRound_AI整理与一键导入通用模板_V1.5.md'),'Settings downloads the current V1.5 template');
+ const template=ai.locator('a[download*="V1.5"]');
+ const templateName='NextRound_AI整理与一键导入通用模板_V1.5.md';
+ assert.equal(await template.getAttribute('href'),new URL('assets/'+templateName,baseUrl).href);
+ const [download]=await Promise.all([p.waitForEvent('download'),template.click()]);
+ assert.equal(download.suggestedFilename(),templateName);
+ assert.deepEqual(await readFile(await download.path()),await readFile(new URL('../assets/'+templateName,import.meta.url)));
+ check(true,'Settings downloads the byte-identical V1.5 template');
  check(await backup.locator('[download],[data-action=import-unified]').count()===0&&await backup.locator('[data-action=export],[data-action=import],[data-action=import-replace]').count()===3,'Backup fold retains backup actions and no duplicate AI actions');
  await p.locator('.settings-grid').screenshot({path:artifactPath('settings-ai-mobile.png', out)});
  if(!await p.locator('body.theme-dark').count())await toggleVisitorPreference(p);

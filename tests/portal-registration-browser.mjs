@@ -45,6 +45,31 @@ try{
  check(await p.evaluate(url=>[...document.styleSheets].some(sheet=>sheet.href===url),new URL('startup.css',baseUrl).href),'English application loads the shared startup stylesheet');
  check(await p.locator('body.theme-light').count()===1,'A fresh archive defaults to the Heaven world');
  assert.deepEqual(await p.locator('.site-controls .bfv-bar button').evaluateAll(nodes=>nodes.map(n=>n.dataset.bfv)),['sound','settings']);
+ for (const lang of ["zh-CN","en"]) {
+  await p.goto(new URL(lang === "en" ? "en/app/" : "?lang=zh-CN",baseUrl).href);
+  await ready();
+  const toggle=p.locator(".portal-crafted .bfv-foot-toggle");
+  await toggle.press("Enter");
+  for (const [width,height] of [[320,680],[390,740],[390,844],[812,375],[1440,900]]) {
+   await p.setViewportSize({width,height});
+   const links=p.locator(".portal-crafted .legal-item");
+   const demo=await p.locator(".poster-demo").boundingBox();
+   const clear=await links.evaluateAll((items,d)=>items.length===6 && items.every(item=>{
+    const r=item.getBoundingClientRect();
+    return r.height>=44 && r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight &&
+     (r.right<=d.x || r.bottom<=d.y || r.top>=d.y+d.height);
+   }),demo);
+   check(clear,lang+" "+width+": all six expanded items clear the demo button");
+   await links.last().focus();
+   const tip=await links.last().locator(".legal-tip").boundingBox();
+   check(tip && tip.x>=0 && tip.x+tip.width<=width && tip.height<=44,lang+" "+width+": the contact hint fits on one line");
+   if (lang==="en" && width===390 && height===740) {
+    check(await p.evaluate(()=>!document.elementFromPoint(317,632)?.closest(".entry-cta")),"No transparent entrance target beside the expanded English links");
+   }
+  }
+  await p.keyboard.press("Escape");
+  check(await toggle.evaluate(t=>t===document.activeElement && t.getAttribute("aria-expanded")==="false"),lang+": Escape restores the collapsed footer toggle");
+ }
  for(const [w,h]of [[320,764],[390,844],[507,764],[1280,697],[1440,900]]){
   await p.setViewportSize({width:w,height:h});
   const states=[];
@@ -77,7 +102,13 @@ try{
  check(cached.every(x=>x.ok),'Latest shell cache includes scene, both stems, guide, protocol and final CSS');report.cache=cached;
  await c.setOffline(true);await p.reload();await ready();
  check((await measure()).decoded,'A real offline reload decodes all three independent figures');
- await p.locator('.entry-cta[href="#/dashboard"]').click();await p.locator('.sidebar>.nav a[href="#/knowledge"]').click();
+ await p.locator('.entry-cta[href="#/dashboard"]').click();
+ await p.locator('.side-utilities a[href="#/settings"]').click();
+ await p.locator('[data-section="about"] summary').press("Space");
+ const about=p.locator(".about-legal");
+ check(await about.isVisible() && await about.locator("a").count()===5 && await about.locator("[role=note]").isVisible(),"Offline settings expose site links and the AI notice");
+ check(await p.locator(".shell [data-bfv-footer]").count()===0,"Workspace has no floating copyright control");
+ await p.locator('.sidebar>.nav a[href="#/knowledge"]').click();
  await p.locator('.knowledge-guide-step').first().waitFor({state:'attached'});
  check(await p.locator('.knowledge-guide-step').count()===4,'Offline knowledge entry contains all four guide steps');
  const logo=await p.locator('.crumb .brand-round').evaluate(mark=>({outline:getComputedStyle(mark.querySelector('g path')).stroke,highlight:getComputedStyle(mark.querySelector(':scope>path')).stroke}));

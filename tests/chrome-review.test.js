@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cornerMarkup } from '../corner-ui.js';
+import { cornerMarkup, workspaceCornerMarkup } from '../corner-ui.js';
+import { aboutLegalMarkup } from '../site-legal.js';
 
 function lampForTheme(theme) {
   const previous = globalThis.document;
@@ -37,7 +38,7 @@ test('feedback gift shows one custom tooltip while retaining its accessible name
   assert.doesNotMatch(gift, /\btitle=/);
 });
 
-test("the app has one visitor host, five public destinations and a plain AI notice", () => {
+test("the portal has one visitor host, five public destinations and a plain AI notice", () => {
   for (const opts of [{ includeTheme:true },{ includeShare:false }]) {
     const html = cornerMarkup(opts);
     assert.equal(html.split('class="visitor-host"').length, 2);
@@ -51,5 +52,20 @@ test("the app has one visitor host, five public destinations and a plain AI noti
       assert.ok(footer.includes('>' + label + '<'));
     }
     assert.doesNotMatch(footer, /© 20|\/faq\//);
+  }
+});
+
+test("workspace keeps visitor controls, with bilingual site information in About only", () => {
+  const chrome = workspaceCornerMarkup();
+  assert.equal(chrome.split('class="visitor-host"').length, 2);
+  assert.doesNotMatch(chrome, /data-bfv-footer|site-legal|<footer/);
+  for (const english of [false, true]) {
+    const content = aboutLegalMarkup(english);
+    assert.deepEqual([...content.matchAll(/href="([^"]+)"/g)].map(m => m[1]),
+      ['copyright','terms','privacy','refund','contact'].map(p => 'https://www.brothforge.com/' + (english ? 'en/' : '') + p));
+    assert.ok(content.includes('© Brothforge'));
+    assert.ok(content.includes(english ? 'Includes AI-generated or AI-assisted content' : '含 AI 生成/辅助内容'));
+    assert.match(content, /<span role="note" tabindex="0">/);
+    assert.doesNotMatch(content, /data-bfv-footer|bfv-foot-toggle/);
   }
 });

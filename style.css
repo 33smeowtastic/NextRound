@@ -2152,7 +2152,6 @@ body:has(.shell) .shell .workspace { background-color:var(--paper); background-i
 body:has(.shell) .shell :is(.sidebar,.topbar) { background-color:#111; border-color:var(--line); }
 body:has(.shell) .shell :is(.panel,.list-panel,.company-card,.content-card-tile,.agenda-item) { background-color:var(--surface); background-image:var(--archive-grain); border-color:var(--line); }
 body:has(.shell) .shell .site-controls { background:#111; color:#d4d4d4; }
-body:has(.shell) .shell .site-legal { background:linear-gradient(180deg,#000000f2,#000 40%); color:#b8b8b8; border-color:var(--line); }
 body:has(.shell) .shell :is(.nav a,.search-button,.workspace-badge,.save-indicator,.side-local,.side-local small,.footer-note) { color:var(--muted); }
 body:has(.shell) .shell .nav a:hover { background:#242424; color:#fff; }
 body:has(.shell) .shell .nav a.active { background:#282828; color:var(--gold-ink); }
@@ -2406,7 +2405,7 @@ body:has(.shell) .shell .nav a.active,
 body:has(.shell) .shell .nav a.active:hover { background:#1b1b1b; color:#f6f6f3; box-shadow:inset 2px 0 0 var(--gold-ink); }
 body:has(.shell) .shell :is(.crumb,.shell-brand,.search-button,.workspace-status .save-indicator) { color:#ededeb; }
 body:has(.shell) .shell .side-local .dot { background:var(--signal); }
-body:has(.shell) .shell :is(.site-controls,.site-legal) { background-color:#090909; color:#e2e2df; border-color:var(--line); }
+body:has(.shell) .shell :is(.site-controls) { background-color:#090909; color:#e2e2df; border-color:var(--line); }
 body:has(.shell) :is(.btn,.training-stage .btn,.rehearse-banner .btn) { background-color:#191919; background-image:var(--archive-grain); color:var(--ink); border-color:#9b907b; }
 body:has(.shell) :is(.btn,.training-stage .btn,.rehearse-banner .btn):hover { background-color:#262626; color:#fff; border-color:#d0c2a8; }
 body:has(.shell) :is(.btn.secondary,.training-stage .btn.secondary) { background-color:#0d0d0d; background-image:var(--archive-grain); color:#ebebe8; border-color:#666; }
@@ -2459,7 +2458,7 @@ body:has(.shell) .agenda-header-side>.btn.agenda-add-button>span { display:block
 body:has(.shell) .agenda-header-side>.btn.agenda-add-button>svg { flex:none; }
 body:has(.shell) .knowledge-page>.page-head .button-row>.btn { min-height:40px; padding:6px 12px; }
 body:has(.shell) .shell .site-controls :is(.icon-button,.sound-toggle):hover { background:#242424; color:#fff; }
-body:has(.shell) .shell :is(.site-controls .gift-tip,.site-legal .legal-tip) { background:#202020; color:var(--ink); }
+body:has(.shell) .shell :is(.site-controls .gift-tip) { background:#202020; color:var(--ink); }
 body:has(.shell) .shell :is(.composition-source,.composition-part,.composition-library-empty) { background:var(--surface) var(--archive-grain); border-color:var(--line); }
 body:has(.shell) :is(.sheet,.shell) :is(.composition-add,.composition-order,.composition-drop-mark,.composition-grip) { color:#d0d0cd; }
 body:has(.shell) :is(.sheet,.shell) .composition-dropzone { border-color:#626262; color:var(--muted); }

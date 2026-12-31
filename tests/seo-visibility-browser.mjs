@@ -28,6 +28,14 @@ try {
   await page.goto(baseUrl);
   await page.locator('noscript a[href="./about/"]').click();
   check((await page.locator("h1").textContent()).includes("让面试准备"), "The no-JavaScript application fallback leads to readable product information");
+  await page.setViewportSize({width:320,height:680});
+  for (const entry of ["","about/","en/app/","en/"]) {
+    await page.goto(new URL(entry,baseUrl).href);
+    const note=page.locator('.site-legal [role="note"] .legal-full');
+    check(await note.isVisible() && (await note.innerText()).includes("AI"),entry+" shows the full AI notice without JavaScript");
+    check(await page.locator('.site-legal a:visible').count()===5,entry+" has five native links at 320px");
+    check(await page.locator('.site-legal').evaluate(el=>el.getBoundingClientRect().right<=innerWidth && el.scrollWidth<=el.clientWidth+1),entry+" fallback fits its column");
+  }
   check(report.network.every(url => new URL(url).origin === new URL(baseUrl).origin), "Static descriptions load no automatic third-party resources");
   check(report.errors.length === 0, "No browser runtime errors");
   report.result = "PASS";

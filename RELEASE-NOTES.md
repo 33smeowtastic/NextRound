@@ -1,4 +1,8 @@
-# NextRound 1.1.1 — 检索与导航 / Search and navigation
+# NextRound 1.1.2 — 站务入口 / Site information
+
+工作台站务信息移入「数据与设置」中的关于面板。首页展开页脚时与演示按钮分开，公开说明页保留中英文入口。 / Find site information under About in Data & settings. The expanded home footer stays clear of the demo button. Both public guides keep their links.
+
+## NextRound 1.1.1 — 检索与导航 / Search and navigation
 
 首页和中英文说明使用各自的标题和描述，标明骨汤造物所发布者身份。关闭脚本仍可进入两份说明。 / The home page and guides have distinct titles and descriptions. Both guides identify Brothforge and remain available without JavaScript.
 

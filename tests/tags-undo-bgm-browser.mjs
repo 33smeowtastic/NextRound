@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const out = await testOutput(import.meta.url);await mkdir(out,{recursive:true});
 const file=n=>artifactPath(n, out);
 const b=await chromium.launch({headless:true,executablePath:process.env.NEXTROUND_BROWSER,args:['--disable-gpu','--mute-audio','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
-const c=await b.newContext({viewport:{width:1403,height:900},reducedMotion:'reduce',permissions:['microphone']});
+const c=await b.newContext({locale:'zh-CN',viewport:{width:1403,height:900},reducedMotion:'reduce',permissions:['microphone']});
 await c.addInitScript(() => {
   const Native = window.AudioContext;
   window.__bgmContexts = [];
@@ -84,10 +84,14 @@ try{
   assert.equal(await p.locator('.mobile-nav-toggle').count(),0);await shot(`navigation-${width}.png`);await p.mouse.click(width-12,200);assert.equal(await p.locator('.shell.nav-open').count(),0);
   const dimensions=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,header:document.querySelector('.topbar').getBoundingClientRect().height}));assert.ok(dimensions.scroll<=width+1);evidence.layouts.push({width,height,...dimensions});
  }
- await p.locator('.shell-brand').click();await p.route('https://www.brothforge.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Verified brand destination</title>'}));await p.locator('.shell-brand').click();await p.waitForURL('https://www.brothforge.com/#relic');check(true,'A second click on the expanded full brand navigates to the original Brothforge destination');
+ await p.locator('.shell-brand').click();
+ await p.route('https://www.brothforge.com/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<title>Verified brand destination</title>'}));
+ await p.locator('.shell-brand').click();
+ assert.equal(p.url(),'https://www.brothforge.com/?lang=zh-CN#relic');
+ check(true,'A second click on the expanded full brand carries the Chinese language to the Brothforge relic');
  await route('');for(const [width,height]of [[511,764],[390,844],[320,740],[1403,764]]){await p.setViewportSize({width,height});await shot(`portal-${width}.png`);}
  // Fresh touch context validates real pointer events rather than synthetic DOM dispatch.
- const touch=await b.newContext({viewport:{width:511,height:764},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),t=await touch.newPage();await t.goto(new URL('core.js', baseUrl).href);
+ const touch=await b.newContext({locale:'zh-CN',viewport:{width:511,height:764},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),t=await touch.newPage();await t.goto(new URL('core.js', baseUrl).href);
  await t.evaluate(async s=>{const db=await import('./db.js');await db.loadState();await db.saveState(s);},fixture.formal);await t.goto(new URL('#/knowledge', baseUrl).href);await t.locator('html:not([data-starting])').waitFor();await t.locator('[data-tab=contentCards]').click();
  const source=t.locator('[data-sort-tag][data-scope=library]').filter({hasText:/^开场$/}),dest=t.locator('[data-sort-tag][data-scope=library]').filter({hasText:/^经历$/});await dest.scrollIntoViewIfNeeded();await source.scrollIntoViewIfNeeded();const a=await source.boundingBox(),z=await dest.boundingBox(),cdp=await touch.newCDPSession(t);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a.x+a.width/2,y:a.y+a.height/2}]});await t.waitForTimeout(420);await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:z.x+2,y:z.y+z.height/2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

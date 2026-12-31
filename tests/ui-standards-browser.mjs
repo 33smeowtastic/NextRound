@@ -126,8 +126,8 @@ try{
   await page.locator('.row-title[data-kind=questions]').first().focus();
   for(let i=0;i<24;i++){
    await page.keyboard.press('Tab');
-   const hit=await page.evaluate(()=>{const active=document.activeElement;if(!active.closest('.shell')||active.closest('.site-legal'))return null;const box=active.getBoundingClientRect(),at=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);return{label:active.getAttribute('aria-label')||active.textContent?.trim(),obscured:!!at?.closest('.site-legal'),visible:box.bottom>0&&box.top<innerHeight}});
-   if(hit)check(hit.visible&&!hit.obscured,`${theme}: keyboard focus stays clear of the protected footer (${hit.label})`);
+   const hit=await page.evaluate(()=>{const active=document.activeElement;if(!active.closest('.shell'))return null;const box=active.getBoundingClientRect(),at=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);return{label:active.getAttribute('aria-label')||active.textContent?.trim(),obscured:!!at?.closest('.site-legal'),visible:box.bottom>0&&box.top<innerHeight}});
+   if(hit)check(hit.visible&&!hit.obscured,`${theme}: keyboard focus stays clear of any floating site links (${hit.label})`);
   }
   await page.screenshot({path:artifactPath('keyboard-'+theme+'-320.png',out),fullPage:false});
   await context.close();

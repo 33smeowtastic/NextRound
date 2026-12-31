@@ -124,6 +124,23 @@ body:has(.shell) .shell .settings-panel { min-width:0; border:1px solid var(--li
 .settings-panel>summary:hover { color:#fff; }
 body:has(.shell) .shell .settings-panel-content>.panel { margin:0; padding:20px; border:0; border-radius:0; background:none; box-shadow:none; }
 .settings-panel-content>.panel>h2 { margin-top:0; font-size:14px; }
+.about-legal {
+  margin-top:16px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+  font:400 13px/1.65 Manrope,"Microsoft YaHei",sans-serif;
+  overflow-wrap:anywhere;
+}
+.about-legal a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:inherit;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+.about-legal [role=note] { display:block; color:var(--muted); }
+.about-policies { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); column-gap:12px; margin-top:8px; }
 .settings-backup-recent { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
 .settings-backup-recent>.inline-help { margin:0; }
 body:has(.shell) .settings-backup-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
@@ -330,7 +347,7 @@ body.theme-light:has(.shell) .shell .workspace { background-color:var(--paper); 
 body.theme-light:has(.shell) .shell .workspace { background-image:var(--archive-grain),var(--archive-grain); background-size:256px 256px,512px 512px; background-blend-mode:multiply; }
 body.theme-light:has(.shell) .shell :is(.sidebar,.topbar),
 body.theme-light:has(.shell) .shell.nav-open .sidebar,
-body.theme-light:has(.shell) .shell :is(.site-controls,.site-legal) { background:#fbf9f0; border-color:var(--line); color:var(--ink); }
+body.theme-light:has(.shell) .shell :is(.site-controls) { background:#fbf9f0; border-color:var(--line); color:var(--ink); }
 body.theme-light:has(.shell) .shell .site-controls .gift-tip { background:var(--surface); color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px #393a301c; }
 body.theme-light:has(.shell) .shell :is(.panel,.list-panel,.company-card,.content-card-tile,.opportunity-card,.agenda-item,.settings-panel) { background:var(--surface); border-color:var(--line); color:var(--ink); }
 body.theme-light:has(.shell) .shell :is(.sheet,.sheet-header,.sheet-footer,.themed-control-popup) { background:#fbf9f0; border-color:var(--line); color:var(--ink); }
@@ -417,13 +434,13 @@ body.theme-light:has(.shell) details.train-config>summary::after {
 /* Ivory stone and old gold share the archive's real monochrome grain. */
 body.theme-light:has(.shell) .shell.nav-open .sidebar,
 body.theme-light:has(.shell) .sheet .agenda-links,
-body.theme-light:has(.shell) .shell :is(.sidebar,.topbar,.site-controls,.site-legal,.panel,.list-panel,.company-card,.content-card-tile,.opportunity-card,.agenda-item,.settings-panel,.agenda-calendar-controls,.agenda-week button,.agenda-nav,.agenda-empty,.opportunity-decision),
+body.theme-light:has(.shell) .shell :is(.sidebar,.topbar,.site-controls,.panel,.list-panel,.company-card,.content-card-tile,.opportunity-card,.agenda-item,.settings-panel,.agenda-calendar-controls,.agenda-week button,.agenda-nav,.agenda-empty,.opportunity-decision),
 body.theme-light:has(.shell) :is(.sheet,.sheet-header,.sheet-footer,.themed-control-popup,.unified-module,.unified-row,.unified-local-reference,.note,.workspace-notice,.recovery-notice,.help-popover,.composition-undo) {
   background-image:var(--archive-grain),var(--archive-grain);
   background-size:256px 256px,512px 512px;
   background-blend-mode:multiply;
 }
-body.theme-light:has(.shell) .shell :is(.sidebar,.topbar,.site-controls,.site-legal),
+body.theme-light:has(.shell) .shell :is(.sidebar,.topbar,.site-controls),
 body.theme-light:has(.shell) .shell.nav-open .sidebar { background-color:var(--surface-raised); }
 body.theme-light:has(.shell) .shell :is(.empty,.lane,.agenda-links) { background-color:var(--surface-inset); border-color:var(--line); color:var(--ink); }
 body.theme-light:has(.shell) .sheet .agenda-links { background-color:var(--surface-inset); border-color:var(--line); color:var(--ink); }
